@@ -411,129 +411,41 @@
     import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // CONFIGURATION DES 6 COULEURS CLASSIQUES COLOR MATCH
+    // CONFIGURATION FIREBASE (À REMPLIR POUR GITHUB PAGES / NETLIFY)
     // =========================================================================
-    const COLORS = [
-      { id: 'rouge',  name: 'Rouge',  hex: '#ef4444', code: 'R1', vibrate: [120],                vibLabel: '1 courte' },
-      { id: 'bleu',   name: 'Bleu',   hex: '#3b82f6', code: 'B2', vibrate: [90, 80, 90],         vibLabel: '2 courtes' },
-      { id: 'vert',   name: 'Vert',   hex: '#22c55e', code: 'V3', vibrate: [80, 70, 80, 70, 80], vibLabel: '3 courtes' },
-      { id: 'jaune',  name: 'Jaune',  hex: '#eab308', code: 'J4', vibrate: [260],                vibLabel: '1 longue' },
-      { id: 'violet', name: 'Violet', hex: '#a855f7', code: 'P5', vibrate: [240, 90, 90],        vibLabel: '1 longue + 1 courte' },
-      { id: 'noir',   name: 'Noir',   hex: '#18181b', code: 'N6', vibrate: [240, 90, 240],       vibLabel: '2 longues' }
-    ];
-
-    const DEVICE_ROOM_KEY = 'colormatch_device_room_id';
-
-    // Lecture des paramètres d'URL (?role=spectator&room=XXXX ou ?role=magician&room=XXXX)
-    let ROLE = 'magician';
-    let ROOM_ID = '';
-    try {
-      const params = new URLSearchParams(window.location.search || '');
-      ROLE = params.get('role') === 'spectator' ? 'spectator' : 'magician';
-      ROOM_ID = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    } catch (err) {
-      ROLE = 'magician';
-      ROOM_ID = '';
-    }
-
-    function generateRoomId() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let id = '';
-      for (let i = 0; i < 6; i++) {
-        id += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return id;
-    }
-
-    // Un seul lien persistant par appareil pour le magicien
-    if (!ROOM_ID) {
-      if (ROLE === 'magician') {
-        try {
-          const saved = localStorage.getItem(DEVICE_ROOM_KEY);
-          if (saved) ROOM_ID = saved;
-        } catch (err) {
-          console.warn('localStorage lecture impossible', err);
-        }
-      }
-      if (!ROOM_ID) {
-        ROOM_ID = generateRoomId();
-      }
-      if (ROLE === 'magician') {
-        try {
-          localStorage.setItem(DEVICE_ROOM_KEY, ROOM_ID);
-        } catch (err) {
-          console.warn('localStorage écriture impossible', err);
-        }
-        if (window.location.protocol !== 'blob:' && window.location.protocol !== 'about:') {
-          try {
-            const newUrl = new URL(window.location.href);
-            newUrl.searchParams.set('role', 'magician');
-            newUrl.searchParams.set('room', ROOM_ID);
-            window.history.replaceState({}, '', newUrl.toString());
-          } catch (err) {
-            console.warn('Impossible de mettre à jour l’URL :', err);
-          }
-        }
-      }
-    }
-
-    const STORAGE_KEY = `colormatch_room_${ROOM_ID}`;
-    const CHANNEL_NAME = `colormatch_channel_${ROOM_ID}`;
-    let broadcast = null;
-
-    // État Firestore pour la synchronisation en ligne entre 2 téléphones
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let unsubscribeRoom = null;
-    let isRemoteOnline = false;
-
-    // État partagé de la salle
-    let state = {
-      activeColor: 'rouge',
-      zones: {},    // { Casquette: 'rouge', T-shirt: 'bleu', ... }
-      history: []   // [{ colorId, zone, action: 'select'|'paint', timestamp, isChange, prevColor }]
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "REMPLACE_PAR_TON_API_KEY",
+      authDomain: "REMPLACE_PAR_TON_PROJET.firebaseapp.com",
+      projectId: "REMPLACE_PAR_TON_PROJET",
+      storageBucket: "REMPLACE_PAR_TON_PROJET.firebasestorage.app",
+      messagingSenderId: "REMPLACE_PAR_TON_SENDER_ID",
+      appId: "REMPLACE_PAR_TON_APP_ID"
     };
-    let lastProcessedTimestamp = 0;
-
-    function getColor(id) {
-      return COLORS.find(c => c.id === id);
-    }
-
-    function formatTime(ts) {
-      return new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    }
-
-    function setConnectionStatus(status, label) {
-      const badge = document.getElementById('connStatusBadge');
-      const dot = document.getElementById('connStatusDot');
-      const text = document.getElementById('connStatusText');
-      if (!badge || !dot || !text) return;
-
-      text.textContent = label;
-      if (status === 'online') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-[10px] font-semibold';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-      } else if (status === 'waiting') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[10px] font-semibold';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
-      } else {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-500/15 text-zinc-300 border border-zinc-500/25 text-[10px] font-semibold';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-400';
-      }
-    }
 
     // =========================================================================
     // SYNCHRONISATION TEMPS RÉEL (Firebase Cloud + BroadcastChannel + localStorage)
     // =========================================================================
     async function initCloudSync() {
-      if (typeof __firebase_config === 'undefined') {
+      let firebaseConfig = null;
+
+      // 1. Utilise la config de l'aperçu si présente
+      if (typeof __firebase_config !== 'undefined') {
+        try {
+          firebaseConfig = JSON.parse(__firebase_config);
+        } catch (err) {
+          console.warn('Config aperçu invalide :', err);
+        }
+      }
+      // 2. Sinon, utilise ta config manuelle (pour GitHub Pages / Netlify)
+      else if (MANUAL_FIREBASE_CONFIG.apiKey && !MANUAL_FIREBASE_CONFIG.apiKey.startsWith('REMPLACE_')) {
+        firebaseConfig = MANUAL_FIREBASE_CONFIG;
+      }
+
+      if (!firebaseConfig) {
         setConnectionStatus('local', 'Mode local');
         return;
       }
       try {
-        const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
         auth = getAuth(app);
