@@ -81,6 +81,10 @@
     .vibrate-active {
       animation: haptic-shake 0.35s ease;
     }
+    .lockscreen-locked {
+      touch-action: none;
+      overscroll-behavior: none;
+    }
     .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
     .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
   </style>
@@ -120,7 +124,7 @@
     <header class="sticky top-0 z-40 flex items-center justify-between py-3 mb-2 bg-[#09090b]/95 backdrop-blur-md border-b border-white/10 safe-top">
       <div class="flex items-center gap-2">
         <span class="text-base font-bold tracking-tight text-white">Color Match</span>
-        <span class="px-1.5 py-0.5 rounded-md bg-white/10 text-zinc-300 text-[10px] font-mono font-semibold">v2.3</span>
+        <span class="px-1.5 py-0.5 rounded-md bg-white/10 text-zinc-300 text-[10px] font-mono font-semibold">v2.4</span>
         <span id="connBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[10px] font-semibold">
           <span id="connDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           <span id="connText">Connexion…</span>
@@ -136,13 +140,13 @@
       </div>
     </header>
 
-    <!-- Lien court + QR Code -->
+    <!-- Lien court + QR Code + ID Utilisateur fixe -->
     <section class="ios-glass rounded-3xl p-4 mb-3">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-semibold text-zinc-300">Lien Spectateur (<span id="roomCodeDisplay" class="font-mono text-white">----</span>)</span>
-        <button id="btnNewRoom" class="text-[10px] px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-zinc-300">
-          Nouvelle salle
-        </button>
+        <span class="text-[10px] px-2 py-0.5 rounded-lg bg-blue-500/15 border border-blue-400/25 text-blue-300 font-mono">
+          ID: <strong id="deviceIdDisplay">----</strong>
+        </span>
       </div>
       <div class="flex gap-2 mb-3">
         <input id="spectatorUrlInput" type="text" readonly class="flex-1 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-zinc-200 outline-none" />
@@ -151,9 +155,21 @@
         </button>
       </div>
       <div class="flex items-center justify-between gap-3">
+        <button id="btnNewRoom" class="text-[10px] px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-zinc-300">
+          Nouvelle salle
+        </button>
         <span id="copyFeedback" class="text-[11px] text-emerald-400 hidden">Lien copié !</span>
         <button id="btnOpenTest" class="text-[11px] text-blue-400 hover:text-blue-300 font-medium underline underline-offset-2 ml-auto">
           Ouvrir le lien spectateur ↗
+        </button>
+      </div>
+      <!-- Choix du mode de connexion : Internet vs Bluetooth (QR direct) -->
+      <div class="mt-3 grid grid-cols-2 gap-2">
+        <button type="button" id="btnConnInternet" class="py-2 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 bg-blue-600 border-blue-400 text-white">
+          <span>🌐</span> Par Internet
+        </button>
+        <button type="button" id="btnConnBluetooth" class="py-2 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10">
+          <span>ᛒ</span> Par Bluetooth
         </button>
       </div>
       <div class="mt-3 flex justify-center">
@@ -161,72 +177,112 @@
       </div>
     </section>
 
+    <!-- Aperçu live + historique Magicien -->
+    <section id="livePanel" class="ios-glass rounded-3xl p-4 mb-3">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-xs font-semibold text-zinc-200">Aperçu en direct</span>
+        <div class="flex items-center gap-2">
+          <span id="profileSavedBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">Sauvegardé</span>
+          <button type="button" id="btnMagPreviewFullscreen" class="text-[10px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-zinc-200">
+            Plein écran
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 bg-black/40 border border-white/10 rounded-2xl p-3 mb-3">
+        <div id="latestSwatch" class="w-12 h-12 rounded-xl bg-zinc-900 border border-white/15 flex items-center justify-center text-xs font-bold text-zinc-400 shrink-0">—</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="latestLabel" class="text-sm font-semibold text-white truncate">En attente…</span>
+            <span id="changeBadge" class="hidden text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">Changement</span>
+          </div>
+          <div id="latestSub" class="text-[11px] text-zinc-400 truncate">Aucune action reçue</div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[10px] uppercase tracking-wider text-zinc-400">Historique (<span id="historyCount">0</span>)</span>
+        <button type="button" id="btnTestVibrate" class="text-[10px] px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/15 text-zinc-200">
+          Tester vibration
+        </button>
+      </div>
+      <div id="historyList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+    </section>
+
     <!-- Configuration Magicien : Visuel, Nombre de couleurs, Palette & Vibrations -->
     <section class="ios-glass rounded-3xl p-4 mb-3">
       <div class="flex items-center justify-between mb-3">
-        <span class="text-xs font-semibold text-zinc-200">Configuration (Visuel, Couleurs & Vibrations)</span>
+        <span class="text-xs font-semibold text-zinc-200">Configuration</span>
         <button id="btnToggleConfig" class="text-[10px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-zinc-200">
           Afficher / Masquer
         </button>
       </div>
       <div id="configPanel" class="space-y-3">
-        <div>
-          <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1.5">Visuel à colorier</label>
+        <!-- Onglets de navigation des paramètres -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-black/40 border border-white/10">
+          <button type="button" data-cfg-tab="visual" class="cfg-tab py-1.5 px-2 rounded-xl text-[11px] font-semibold transition bg-blue-600 text-white shadow-sm">
+            Visuel
+          </button>
+          <button type="button" data-cfg-tab="colors" class="cfg-tab py-1.5 px-2 rounded-xl text-[11px] font-semibold transition text-zinc-400 hover:text-white">
+            Couleurs
+          </button>
+          <button type="button" data-cfg-tab="vibe" class="cfg-tab py-1.5 px-2 rounded-xl text-[11px] font-semibold transition text-zinc-400 hover:text-white">
+            Vibrations
+          </button>
+        </div>
+
+        <!-- Onglet 1 : Visuel -->
+        <div id="cfgTabVisual" class="pt-1">
+          <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-2">Visuel à colorier</label>
           <div id="visualSelector" class="grid grid-cols-3 gap-1.5"></div>
         </div>
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <label class="text-[11px] text-zinc-300">Nombre de couleurs</label>
-          <select id="colorCountSelect" class="bg-black/60 border border-white/15 rounded-lg px-2.5 py-1 text-xs text-white outline-none">
-            <option value="2">2 couleurs</option>
-            <option value="3">3 couleurs</option>
-            <option value="4">4 couleurs</option>
-            <option value="5">5 couleurs</option>
-            <option value="6" selected>6 couleurs</option>
-          </select>
-        </div>
-        <div id="colorConfigList" class="space-y-2 pt-1"></div>
-      </div>
-    </section>
 
-    <!-- Dernière information reçue + Aperçu Live (double-tap plein écran) -->
-    <section id="livePanel" class="ios-glass rounded-3xl p-4 mb-3">
-      <div class="flex items-center gap-4">
-        <div id="latestSwatch" class="w-16 h-16 rounded-2xl bg-zinc-900 border border-white/15 flex items-center justify-center text-lg font-bold text-zinc-500 shrink-0">
-          —
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="latestLabel" class="text-lg font-bold text-white truncate">En attente…</span>
-            <span id="changeBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[10px] font-semibold">
-              Changement !
-            </span>
+        <!-- Onglet 2 : Couleurs -->
+        <div id="cfgTabColors" class="hidden space-y-2.5 pt-1">
+          <div class="flex items-center justify-between gap-2 bg-black/30 border border-white/10 rounded-xl px-3 py-2">
+            <label class="text-xs font-medium text-zinc-200">Nombre de couleurs</label>
+            <select id="colorCountSelect" class="bg-zinc-900 border border-white/15 rounded-lg px-2.5 py-1 text-xs text-white outline-none">
+              <option value="2">2 couleurs</option>
+              <option value="3">3 couleurs</option>
+              <option value="4">4 couleurs</option>
+              <option value="5">5 couleurs</option>
+              <option value="6" selected>6 couleurs</option>
+            </select>
           </div>
-          <p id="latestSub" class="text-xs text-zinc-400 mt-0.5">Aucune action reçue</p>
+          <div id="colorConfigList" class="space-y-2"></div>
         </div>
-        <button id="btnMagPreviewFullscreen" title="Double-tap pour plein écran" class="w-16 h-20 bg-white rounded-xl p-1 shrink-0 flex items-center justify-center hover:ring-2 hover:ring-blue-500 transition active:scale-95">
-          <svg id="magLegoSvg" viewBox="0 0 260 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"></svg>
-        </button>
-      </div>
-    </section>
 
-    <!-- Historique -->
-    <section class="ios-glass rounded-3xl p-4 flex-1 flex flex-col">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Historique (<span id="historyCount">0</span>)</span>
-        <button id="btnTestVibrate" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-zinc-200">
-          Tester vibration
-        </button>
-      </div>
-      <div id="historyList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-        <div class="text-xs text-zinc-500 italic text-center py-6 border border-dashed border-white/10 rounded-xl">
-          Les actions du spectateur s'afficheront ici…
+        <!-- Onglet 3 : Vibrations -->
+        <div id="cfgTabVibe" class="hidden space-y-2 pt-1">
+          <div class="grid grid-cols-2 gap-2 bg-black/30 border border-white/10 rounded-xl p-2.5">
+            <div>
+              <label class="block text-[10px] text-zinc-400 mb-1">Courte: <span id="vibShortVal" class="font-mono text-white">120ms</span></label>
+              <input id="vibShortRange" type="range" min="40" max="240" step="10" class="w-full accent-blue-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-zinc-400 mb-1">Longue: <span id="vibLongVal" class="font-mono text-white">320ms</span></label>
+              <input id="vibLongRange" type="range" min="180" max="700" step="20" class="w-full accent-blue-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-zinc-400 mb-1">Séparation: <span id="vibGapVal" class="font-mono text-white">90ms</span></label>
+              <input id="vibGapRange" type="range" min="40" max="300" step="10" class="w-full accent-blue-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-zinc-400 mb-1">Intensité</label>
+              <select id="vibStrengthSelect" class="w-full bg-zinc-900 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white outline-none">
+                <option value="light">Légère</option>
+                <option value="medium" selected>Moyenne</option>
+                <option value="heavy">Forte</option>
+              </select>
+            </div>
+          </div>
+          <p class="text-[11px] text-zinc-400">Motif associé à chaque couleur :</p>
+          <div id="vibeConfigList" class="space-y-2"></div>
         </div>
       </div>
     </section>
   </div>
 
   <!-- ======================================================================
-       OVERLAY : APERÇU PLEIN ÉCRAN (double-tap sur l'image côté magicien)
+       OVERLAY : APERÇU PLEIN ÉCRAN (clic sur l'image côté magicien)
        ====================================================================== -->
   <div id="fullscreenPreviewOverlay" class="hidden fixed inset-0 w-screen h-[100dvh] z-[9998] bg-zinc-950/95 backdrop-blur-md flex flex-col items-center justify-center p-4">
     <button id="btnCloseFullscreenPreview" class="absolute top-5 right-5 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold">
@@ -276,7 +332,7 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURATION, COULEURS, VIBRATIONS & VISUELS
+    // 1. CONFIGURATION, IDENTIFIANT FIXE PAR APPAREIL & VISUELS
     // =========================================================================
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDkpKqHl3JDB12TIRgEbCpBmKCoJwk52bI",
@@ -289,12 +345,19 @@
     };
 
     const VIBRATION_PRESETS = {
-      '1_short': { label: '1 vibration courte',  pattern: [120] },
-      '2_short': { label: '2 vibrations courtes', pattern: [90, 80, 90] },
-      '3_short': { label: '3 vibrations courtes', pattern: [80, 70, 80, 70, 80] },
-      '1_long':  { label: '1 vibration longue',   pattern: [320] },
-      '2_long':  { label: '2 vibrations longues', pattern: [280, 110, 280] },
-      '1l_1s':   { label: '1 longue + 1 courte',  pattern: [260, 90, 90] }
+      '1_short': { label: '1 vibration courte' },
+      '2_short': { label: '2 vibrations courtes' },
+      '3_short': { label: '3 vibrations courtes' },
+      '1_long':  { label: '1 vibration longue' },
+      '2_long':  { label: '2 vibrations longues' },
+      '1l_1s':   { label: '1 longue + 1 courte' }
+    };
+
+    const DEFAULT_VIB_SETTINGS = {
+      shortMs: 120,
+      longMs: 320,
+      gapMs: 90,
+      strength: 'medium' // 'light' | 'medium' | 'heavy'
     };
 
     const DEFAULT_COLORS = [
@@ -310,103 +373,115 @@
       lego: {
         name: 'LEGO',
         svg: `
-          <g data-zone="Casquette">
-            <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M92 64 C92 34, 168 34, 168 64 L168 72 L92 72 Z" />
-            <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M82 68 L178 68 L186 79 C152 85, 108 85, 74 79 Z" />
-          </g>
-          <rect x="98" y="79" width="64" height="50" rx="12" fill="#facc15" stroke="#18181b" stroke-width="3.5" />
-          <rect x="114" y="129" width="32" height="9" fill="#facc15" stroke="#18181b" stroke-width="3" />
-          <circle cx="117" cy="102" r="3.8" fill="#18181b" /><circle cx="143" cy="102" r="3.8" fill="#18181b" />
-          <path d="M114 114 Q130 124 146 114" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
-          <path d="M60 202 C53 202, 50 218, 58 224 L65 218 C60 214, 61 208, 67 208 C73 208, 74 214, 69 218 L76 224 C84 218, 81 202, 74 202 Z" fill="#facc15" stroke="#18181b" stroke-width="3" />
-          <path d="M186 202 C179 202, 176 218, 184 224 L191 218 C186 214, 187 208, 193 208 C199 208, 200 214, 195 218 L202 224 C210 218, 207 202, 200 202 Z" fill="#facc15" stroke="#18181b" stroke-width="3" />
-          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M84 142 L68 148 L56 202 L80 202 L88 164 Z" />
-          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M176 142 L192 148 L204 202 L180 202 L172 164 Z" />
-          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M90 138 L170 138 L180 218 L80 218 Z" />
-          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="84" y="218" width="92" height="18" rx="2" />
-          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="84" y="236" width="42" height="58" rx="2" />
-          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="134" y="236" width="42" height="58" rx="2" />
-          <rect data-zone="Chaussettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="84" y="294" width="42" height="20" rx="1" />
-          <rect data-zone="Chaussettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="134" y="294" width="42" height="20" rx="1" />
-          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="3" x="81" y="314" width="48" height="20" />
-          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="3" x="131" y="314" width="48" height="20" />`
+          <rect x="111" y="22" width="38" height="16" rx="4" fill="#facc15" stroke="#18181b" stroke-width="3.5" />
+          <rect x="92" y="38" width="76" height="66" rx="16" fill="#facc15" stroke="#18181b" stroke-width="3.5" />
+          <rect x="112" y="104" width="36" height="8" fill="#facc15" stroke="#18181b" stroke-width="3" />
+          <circle cx="114" cy="68" r="4" fill="#18181b" /><circle cx="146" cy="68" r="4" fill="#18181b" />
+          <path d="M113 82 Q130 94 147 82" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
+          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M88 122 C74 122, 68 140, 62 158 L48 198 L72 204 L82 166 L88 148 Z" />
+          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M172 122 C186 122, 192 140, 198 158 L212 198 L188 204 L178 166 L172 148 Z" />
+          <path d="M52 201 C41 206, 36 222, 46 234 L53 228 C47 220, 50 211, 58 211 C66 211, 69 220, 63 228 L70 234 C80 222, 75 206, 64 201 Z" fill="#facc15" stroke="#18181b" stroke-width="3.2" stroke-linejoin="round" />
+          <path d="M196 201 C185 206, 180 222, 190 234 L197 228 C191 220, 194 211, 202 211 C210 211, 213 220, 207 228 L214 234 C224 222, 219 206, 208 201 Z" fill="#facc15" stroke="#18181b" stroke-width="3.2" stroke-linejoin="round" />
+          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M90 112 L170 112 L182 212 L78 212 Z" />
+          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="82" y="212" width="96" height="20" rx="2" />
+          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="82" y="232" width="44" height="58" rx="1" />
+          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="134" y="232" width="44" height="58" rx="1" />
+          <rect data-zone="Chaussettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="82" y="290" width="44" height="20" rx="1" />
+          <rect data-zone="Chaussettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="134" y="290" width="44" height="20" rx="1" />
+          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="2" x="80" y="310" width="48" height="26" />
+          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="2" x="132" y="310" width="48" height="26" />`
       },
       mario: {
         name: 'Mario',
         svg: `
-          <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M76 92 C72 42, 188 42, 184 92 Z" />
-          <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M62 92 C98 80, 162 80, 198 92 C176 106, 84 106, 62 92 Z" />
-          <circle cx="130" cy="64" r="15" fill="#fff" stroke="#18181b" stroke-width="2.5" />
-          <text x="130" y="70" text-anchor="middle" font-size="16" font-weight="900" fill="#18181b">M</text>
-          <circle cx="90" cy="128" r="10" fill="#fde68a" stroke="#18181b" stroke-width="3" />
-          <circle cx="170" cy="128" r="10" fill="#fde68a" stroke="#18181b" stroke-width="3" />
-          <path d="M92 110 C92 158, 108 168, 130 168 C152 168, 168 158, 168 110 Z" fill="#fde68a" stroke="#18181b" stroke-width="3.5" />
-          <ellipse cx="115" cy="122" rx="6" ry="9" fill="#fff" stroke="#18181b" stroke-width="2" />
-          <ellipse cx="145" cy="122" rx="6" ry="9" fill="#fff" stroke="#18181b" stroke-width="2" />
-          <circle cx="116" cy="123" r="3.5" fill="#18181b" /><circle cx="144" cy="123" r="3.5" fill="#18181b" />
-          <path d="M98 144 C106 154, 118 154, 130 148 C142 154, 154 154, 162 144 C156 138, 142 140, 130 142 C118 140, 104 138, 98 144 Z" fill="#18181b" />
-          <ellipse cx="130" cy="136" rx="14" ry="11" fill="#fde68a" stroke="#18181b" stroke-width="2.5" />
-          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M84 168 L52 204 L68 220 L88 196 L172 196 L192 220 L208 204 L176 168 Z" />
-          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="56" cy="218" r="16" />
-          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="204" cy="218" r="16" />
-          <path data-zone="Salopette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M92 172 L106 172 L106 198 L154 198 L154 172 L168 172 L176 226 L178 296 L138 296 L134 252 L126 252 L122 296 L82 296 L84 226 Z" />
-          <circle cx="101" cy="208" r="6" fill="#facc15" stroke="#18181b" stroke-width="2" />
-          <circle cx="159" cy="208" r="6" fill="#facc15" stroke="#18181b" stroke-width="2" />
-          <path data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M72 308 C72 294, 124 294, 126 310 L126 322 L72 322 Z" />
-          <path data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M134 310 C136 294, 188 294, 188 308 L188 322 L134 322 Z" />`
+          <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M62 88 C58 28, 198 28, 196 86 C160 80, 100 80, 62 88 Z" />
+          <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M54 90 C92 74, 168 74, 206 88 C184 102, 76 102, 54 90 Z" />
+          <circle cx="130" cy="58" r="18" fill="#fff" stroke="#18181b" stroke-width="2.5" />
+          <path d="M119 67 L123 49 L130 60 L137 49 L141 67" fill="none" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+          <path d="M78 106 C64 102, 62 128, 78 134" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <path d="M182 106 C196 102, 198 128, 182 134" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <path d="M78 96 C78 150, 100 166, 130 166 C160 166, 182 150, 182 96 Z" fill="#fde68a" stroke="#18181b" stroke-width="3.5" />
+          <ellipse cx="114" cy="116" rx="8" ry="12" fill="#fff" stroke="#18181b" stroke-width="2.5" />
+          <ellipse cx="146" cy="116" rx="8" ry="12" fill="#fff" stroke="#18181b" stroke-width="2.5" />
+          <ellipse cx="116" cy="118" rx="4" ry="7" fill="#18181b" />
+          <ellipse cx="144" cy="118" rx="4" ry="7" fill="#18181b" />
+          <path d="M94 140 C102 156, 118 154, 130 146 C142 154, 158 156, 166 140 C158 134, 142 136, 130 138 C118 136, 102 134, 94 140 Z" fill="#18181b" />
+          <ellipse cx="130" cy="133" rx="17" ry="13" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M84 166 L44 202 L60 218 L86 196 L174 196 L200 218 L216 202 L176 166 Z" />
+          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="48" cy="218" r="18" />
+          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="212" cy="218" r="18" />
+          <path data-zone="Salopette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M92 168 L108 168 L108 196 L152 196 L152 168 L168 168 L178 230 L176 294 L138 294 L134 252 L126 252 L122 294 L84 294 L82 230 Z" />
+          <circle cx="101" cy="208" r="7" fill="#facc15" stroke="#18181b" stroke-width="2.5" />
+          <circle cx="159" cy="208" r="7" fill="#facc15" stroke="#18181b" stroke-width="2.5" />
+          <path data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M70 308 C70 290, 126 290, 128 310 L128 326 L70 326 Z" />
+          <path data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M132 310 C134 290, 190 290, 190 308 L190 326 L132 326 Z" />`
       },
-      minion: {
-        name: 'Minion',
+      fleur: {
+        name: 'Fleur',
         svg: `
-          <rect data-zone="Corps" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="58" x="72" y="54" width="116" height="218" />
-          <rect x="72" y="102" width="116" height="16" fill="#18181b" />
-          <circle data-zone="Lunettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" cx="110" cy="110" r="24" />
-          <circle data-zone="Lunettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" cx="150" cy="110" r="24" />
-          <circle cx="110" cy="110" r="14" fill="#fff" stroke="#18181b" stroke-width="2.5" /><circle cx="110" cy="110" r="6" fill="#18181b" />
-          <circle cx="150" cy="110" r="14" fill="#fff" stroke="#18181b" stroke-width="2.5" /><circle cx="150" cy="110" r="6" fill="#18181b" />
-          <path d="M112 156 Q130 168 148 156" fill="none" stroke="#18181b" stroke-width="3.5" stroke-linecap="round" />
-          <path data-zone="Salopette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M72 192 L188 192 L188 228 C188 265, 162 280, 130 280 C98 280, 72 265, 72 228 Z" />
-          <rect data-zone="Poche" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3" rx="6" x="112" y="210" width="36" height="28" />
-          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="10" x="84" y="280" width="40" height="32" />
-          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="10" x="136" y="280" width="40" height="32" />`
+          <ellipse cx="130" cy="242" rx="46" ry="11" fill="#e4e4e7" stroke="#18181b" stroke-width="2.5" />
+          <path d="M126 244 C122 212, 128 176, 126 142 L134 142 C136 176, 130 212, 135 244 Z" fill="#ffffff" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
+          <path data-zone="Feuille" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M133 206 C162 204, 190 182, 196 154 C168 158, 144 174, 133 206 Z" />
+          <path d="M135 204 C156 188, 174 172, 191 158" fill="none" stroke="#18181b" stroke-width="1.8" stroke-linecap="round" pointer-events="none" />
+          <path data-zone="Pétale centre" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M108 92 C112 68, 124 54, 130 50 C136 54, 148 68, 152 92 Z" />
+          <path data-zone="Pétale gauche" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M130 144 C84 146, 72 98, 94 64 C116 74, 134 102, 130 144 Z" />
+          <path data-zone="Pétale droit" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M130 144 C176 146, 188 98, 166 64 C144 74, 126 102, 130 144 Z" />
+          <path data-zone="Bord du pot" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M78 242 C78 256, 182 256, 182 242 L182 262 C182 276, 78 276, 78 262 Z" />
+          <path data-zone="Pot" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M88 267 L172 267 L158 326 C154 338, 106 338, 102 326 Z" />
+          <ellipse cx="130" cy="336" rx="38" ry="6" fill="rgba(24,24,27,0.12)" pointer-events="none" />`
       },
       mickey: {
         name: 'Mickey',
         svg: `
-          <circle data-zone="Oreilles" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="76" cy="68" r="30" />
-          <circle data-zone="Oreilles" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="184" cy="68" r="30" />
-          <circle cx="130" cy="118" r="44" fill="#18181b" stroke="#18181b" stroke-width="3.5" />
-          <path d="M130 100 C116 86, 98 98, 102 122 C90 128, 92 146, 110 150 C118 158, 142 158, 150 150 C168 146, 170 128, 158 122 C162 98, 144 86, 130 100 Z" fill="#fde68a" />
-          <ellipse cx="119" cy="114" rx="5.5" ry="11" fill="#fff" stroke="#18181b" stroke-width="1.5" />
-          <ellipse cx="141" cy="114" rx="5.5" ry="11" fill="#fff" stroke="#18181b" stroke-width="1.5" />
-          <ellipse cx="120" cy="117" rx="3" ry="5.5" fill="#18181b" />
-          <ellipse cx="140" cy="117" rx="3" ry="5.5" fill="#18181b" />
-          <ellipse cx="130" cy="129" rx="9" ry="5.5" fill="#18181b" />
-          <path d="M112 138 Q130 152 148 138" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" />
-          <path data-zone="Torse" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M98 164 L64 206 L74 218 L104 188 L156 188 L186 218 L196 206 L162 164 Z" />
-          <rect data-zone="Torse" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="14" x="94" y="164" width="72" height="54" />
-          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="62" cy="214" r="16" />
-          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="198" cy="214" r="16" />
-          <rect data-zone="Short" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="16" x="86" y="214" width="88" height="56" />
-          <ellipse cx="114" cy="240" rx="7" ry="12" fill="#fff" stroke="#18181b" stroke-width="2" />
-          <ellipse cx="146" cy="240" rx="7" ry="12" fill="#fff" stroke="#18181b" stroke-width="2" />
-          <rect x="104" y="270" width="12" height="28" fill="#18181b" />
-          <rect x="144" y="270" width="12" height="28" fill="#18181b" />
-          <ellipse data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="98" cy="310" rx="30" ry="16" />
-          <ellipse data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="162" cy="310" rx="30" ry="16" />`
+          <circle data-zone="Oreilles" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="74" cy="64" r="30" />
+          <circle data-zone="Oreilles" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="186" cy="64" r="30" />
+          <circle cx="130" cy="116" r="44" fill="#18181b" stroke="#18181b" stroke-width="3.5" />
+          <path d="M130 98 C116 84, 98 96, 102 120 C90 126, 92 144, 110 148 C118 156, 142 156, 150 148 C168 144, 170 126, 158 120 C162 96, 144 84, 130 98 Z" fill="#fde68a" />
+          <ellipse cx="119" cy="112" rx="5.5" ry="11" fill="#fff" stroke="#18181b" stroke-width="1.5" />
+          <ellipse cx="141" cy="112" rx="5.5" ry="11" fill="#fff" stroke="#18181b" stroke-width="1.5" />
+          <ellipse cx="120" cy="115" rx="3" ry="5.5" fill="#18181b" />
+          <ellipse cx="140" cy="115" rx="3" ry="5.5" fill="#18181b" />
+          <ellipse cx="130" cy="127" rx="9" ry="5.5" fill="#18181b" />
+          <path d="M112 136 Q130 150 148 136" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M86 248 C58 250, 44 268, 52 288" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
+          <path data-zone="Torse" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M98 162 L64 204 L74 216 L104 186 L156 186 L190 148 L198 158 L162 186 Z" />
+          <rect data-zone="Torse" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="14" x="94" y="162" width="72" height="54" />
+          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="62" cy="212" r="16" />
+          <path data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M188 148 C184 134, 198 122, 206 134 L224 146 C234 152, 232 168, 218 168 L196 164 Z" />
+          <rect data-zone="Short" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="16" x="86" y="212" width="88" height="56" />
+          <ellipse cx="114" cy="238" rx="7" ry="12" fill="#fff" stroke="#18181b" stroke-width="2" />
+          <ellipse cx="146" cy="238" rx="7" ry="12" fill="#fff" stroke="#18181b" stroke-width="2" />
+          <rect x="104" y="268" width="12" height="28" fill="#18181b" />
+          <rect x="144" y="268" width="12" height="28" fill="#18181b" />
+          <ellipse data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="98" cy="308" rx="30" ry="16" />
+          <ellipse data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="162" cy="308" rx="30" ry="16" />`
       },
       simple: {
         name: 'Bonhomme',
         svg: `
-          <circle data-zone="Chapeau" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" cx="130" cy="52" r="24" />
-          <circle cx="130" cy="108" r="38" fill="#fde68a" stroke="#18181b" stroke-width="4" />
-          <circle cx="118" cy="102" r="4" fill="#18181b" /><circle cx="142" cy="102" r="4" fill="#18181b" />
-          <path d="M116 120 Q130 132 144 120" fill="none" stroke="#18181b" stroke-width="3.5" stroke-linecap="round" />
-          <rect data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" rx="18" x="86" y="150" width="88" height="82" />
-          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" rx="8" x="88" y="232" width="38" height="68" />
-          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" rx="8" x="134" y="232" width="38" height="68" />
-          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" rx="12" x="78" y="300" width="50" height="24" />
-          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" rx="12" x="132" y="300" width="50" height="24" />`
+          <path data-zone="Cheveux" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M84 74 C82 32, 148 22, 168 42 C178 38, 190 50, 184 62 C192 68, 192 80, 178 82 C164 72, 148 76, 134 68 C118 78, 98 76, 84 74 Z" />
+          <circle cx="80" cy="96" r="10" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <circle cx="180" cy="96" r="10" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <path d="M84 76 C84 128, 102 146, 130 146 C158 146, 176 128, 176 76 C158 68, 102 68, 84 76 Z" fill="#fde68a" stroke="#18181b" stroke-width="3.5" />
+          <ellipse cx="110" cy="98" rx="10" ry="11" fill="#fff" stroke="#18181b" stroke-width="2.5" />
+          <circle cx="112" cy="99" r="5" fill="#18181b" />
+          <circle cx="114" cy="97" r="1.8" fill="#fff" />
+          <path d="M138 98 Q150 88 162 98" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
+          <path d="M139 102 Q150 100 161 102" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M128 110 C123 114, 126 118, 131 116" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M130 128 Q148 130 156 114" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
+          <rect x="120" y="146" width="20" height="14" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <path d="M90 198 L62 248 L72 254 L100 206 Z" fill="#fde68a" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
+          <circle cx="62" cy="258" r="10" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <path d="M170 198 L194 214 L204 166 L216 170 L204 226 L166 206 Z" fill="#fde68a" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
+          <path d="M204 166 C198 158, 198 144, 206 144 C210 144, 212 152, 212 152 C214 140, 222 142, 220 156 C224 148, 230 152, 224 166 L214 176 Z" fill="#fde68a" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
+          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M98 158 L130 180 L162 158 L190 192 L172 206 L164 196 L164 252 L96 252 L96 196 L88 206 L70 192 Z" />
+          <path d="M110 158 L130 174 L150 158" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round" />
+          <path data-zone="Short" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M96 252 L164 252 L166 300 L138 300 L130 272 L122 300 L94 300 Z" />
+          <rect x="102" y="300" width="14" height="26" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <rect x="144" y="300" width="14" height="26" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <path data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M88 336 C88 324, 118 322, 120 332 L120 342 L88 342 Z" />
+          <path data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M140 332 C142 322, 172 324, 172 336 L172 342 L140 342 Z" />`
       },
       shapes: {
         name: '5 Formes',
@@ -419,11 +494,73 @@
       }
     };
 
+    const DEVICE_SETTINGS_KEY = 'cm_device_settings_v1';
+    const DEVICE_ID_KEY = 'cm_device_uid_v1';
+    const USER_PROFILE_KEY = 'cm_user_profile_v1';
+    let wakeLockSentinel = null;
+
+    function genId(len = 4) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      try {
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+          const arr = new Uint32Array(len);
+          window.crypto.getRandomValues(arr);
+          for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+          return out;
+        }
+      } catch (e) {}
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function getOrCreateDeviceId() {
+      try {
+        let id = localStorage.getItem(DEVICE_ID_KEY);
+        if (!id) {
+          id = 'U' + genId(6);
+          localStorage.setItem(DEVICE_ID_KEY, id);
+        }
+        return id;
+      } catch (e) {
+        return 'U' + genId(6);
+      }
+    }
+
+    const DEVICE_ID = getOrCreateDeviceId();
+
+    function loadDeviceSettings() {
+      try {
+        const raw = localStorage.getItem(DEVICE_SETTINGS_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveDeviceSettings() {
+      try {
+        localStorage.setItem(DEVICE_SETTINGS_KEY, JSON.stringify({
+          visual: state.visual,
+          colorCount: state.colorCount,
+          colors: state.colors,
+          vibSettings: state.vibSettings
+        }));
+      } catch (e) {}
+    }
+
+    const savedSettings = loadDeviceSettings();
+
     let state = {
       activeColor: 'c1',
-      visual: 'lego',
-      colorCount: 6,
-      colors: JSON.parse(JSON.stringify(DEFAULT_COLORS)),
+      connMode: (savedSettings && savedSettings.connMode === 'bt') ? 'bt' : 'net',
+      visual: (savedSettings && savedSettings.visual && VISUALS[savedSettings.visual]) ? savedSettings.visual : 'lego',
+      colorCount: (savedSettings && savedSettings.colorCount) ? Math.max(2, Math.min(6, Number(savedSettings.colorCount))) : 6,
+      colors: (savedSettings && Array.isArray(savedSettings.colors) && savedSettings.colors.length >= 2)
+        ? savedSettings.colors
+        : JSON.parse(JSON.stringify(DEFAULT_COLORS)),
+      vibSettings: Object.assign({}, DEFAULT_VIB_SETTINGS, (savedSettings && savedSettings.vibSettings) || {}),
       zones: {},
       history: []
     };
@@ -433,23 +570,34 @@
     function formatTime(ts) {
       return new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
-    function genRoom() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let out = '';
-      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
+
+    // Génère dynamiquement le motif de vibration selon les réglages de l'utilisateur
+    function getDynamicPattern(presetKey) {
+      const s = Math.max(40, Number(state.vibSettings.shortMs) || 120);
+      const l = Math.max(180, Number(state.vibSettings.longMs) || 320);
+      const g = Math.max(40, Number(state.vibSettings.gapMs) || 90);
+      switch (presetKey) {
+        case '1_short': return [s];
+        case '2_short': return [s, g, s];
+        case '3_short': return [s, g, s, g, s];
+        case '1_long':  return [l];
+        case '2_long':  return [l, g, l];
+        case '1l_1s':   return [l, g, s];
+        default:        return [s];
+      }
     }
 
     const params = new URLSearchParams(window.location.search || '');
     const shortRoom = params.get('s');
+    const CONN_PARAM = params.get('conn');
     const ROLE = (shortRoom || params.get('role') === 'spectator') ? 'spectator' : 'magician';
-
+    if (CONN_PARAM === 'bt') state.connMode = 'bt';
     let ROOM_ID = shortRoom || params.get('room') || '';
     if (!ROOM_ID) {
       try { ROOM_ID = localStorage.getItem('cm_device_room') || ''; } catch (e) {}
     }
     if (!ROOM_ID) {
-      ROOM_ID = genRoom();
+      ROOM_ID = genId(4);
       try { localStorage.setItem('cm_device_room', ROOM_ID); } catch (e) {}
     }
 
@@ -467,6 +615,7 @@
             if (e.data.visual) state.visual = e.data.visual;
             if (e.data.colorCount) state.colorCount = e.data.colorCount;
             if (Array.isArray(e.data.colors)) state.colors = e.data.colors;
+            if (e.data.vibSettings) state.vibSettings = Object.assign({}, DEFAULT_VIB_SETTINGS, e.data.vibSettings);
             onRemoteUpdate();
           }
         };
@@ -474,7 +623,7 @@
     } catch (e) {}
 
     // =========================================================================
-    // 2. SYNCHRONISATION TEMPS RÉEL (Firebase + Repli local)
+    // 2. SYNCHRONISATION TEMPS RÉEL & SAUVEGARDE PROFIL (Firebase + local)
     // =========================================================================
     function setBadge(status, label) {
       const b = document.getElementById('connBadge');
@@ -488,6 +637,28 @@
       } else {
         b.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[10px] font-semibold';
         d.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+      }
+    }
+
+    let profileSaveTimer = null;
+    function saveUserProfile() {
+      const profile = {
+        deviceId: DEVICE_ID,
+        visual: state.visual,
+        colorCount: state.colorCount,
+        colors: state.colors,
+        vibSettings: state.vibSettings,
+        updatedAt: Date.now()
+      };
+      try { localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(profile)); } catch (e) {}
+      if (db && ROLE === 'magician') {
+        db.collection('colormatch_users').doc(DEVICE_ID).set(profile).catch(() => {});
+      }
+      const badge = document.getElementById('profileSavedBadge');
+      if (badge) {
+        badge.classList.remove('hidden');
+        clearTimeout(profileSaveTimer);
+        profileSaveTimer = setTimeout(() => badge.classList.add('hidden'), 1400);
       }
     }
 
@@ -507,6 +678,7 @@
             if (data.visual) state.visual = data.visual;
             if (data.colorCount) state.colorCount = data.colorCount;
             if (Array.isArray(data.colors)) state.colors = data.colors;
+            if (data.vibSettings) state.vibSettings = Object.assign({}, DEFAULT_VIB_SETTINGS, data.vibSettings);
             onRemoteUpdate();
           }
         }, () => setBadge('local', 'Mode local'));
@@ -516,6 +688,7 @@
     }
 
     function saveAndBroadcast() {
+      saveDeviceSettings();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       const payload = {
         zones: state.zones,
@@ -529,7 +702,7 @@
         try { channel.postMessage(payload); } catch (e) {}
       }
       if (db) {
-        db.collection('colormatch_rooms').doc(ROOM_ID).set(payload).catch(() => {});
+        db.collection('colormatch_rooms').doc(ROOM_ID).set(payload, { merge: true }).catch(() => {});
       }
     }
 
@@ -539,6 +712,9 @@
           const parsed = JSON.parse(e.newValue);
           state.zones = parsed.zones || {};
           state.history = parsed.history || [];
+          if (parsed.visual && VISUALS[parsed.visual]) state.visual = parsed.visual;
+          if (parsed.colorCount) state.colorCount = parsed.colorCount;
+          if (Array.isArray(parsed.colors) && parsed.colors.length >= 2) state.colors = parsed.colors;
           onRemoteUpdate();
         } catch (err) {}
       }
@@ -576,6 +752,35 @@
       });
     }
 
+    function saveDeviceSettings() {
+      try {
+        localStorage.setItem(DEVICE_SETTINGS_KEY, JSON.stringify({
+          connMode: state.connMode,
+          visual: state.visual,
+          colorCount: state.colorCount,
+          colors: state.colors,
+          vibSettings: state.vibSettings
+        }));
+      } catch (e) {}
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && typeof navigator.wakeLock.request === 'function') {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {}
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (e) {}
+    }
+
     function buildSpectatorUrl(roomId) {
       try {
         if (window.location.protocol === 'blob:' || window.location.protocol === 'about:') {
@@ -590,15 +795,25 @@
     function triggerVibrate(c, isChange) {
       if (!c) return;
       const presetKey = isChange ? '2_long' : (c.vibPreset || '1_short');
-      const preset = VIBRATION_PRESETS[presetKey] || VIBRATION_PRESETS['1_short'];
+      const pattern = getDynamicPattern(presetKey);
+      const strength = state.vibSettings.strength || 'medium';
 
       if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.hapticBridge) {
-        try { window.webkit.messageHandlers.hapticBridge.postMessage(presetKey); } catch (e) {}
+        try {
+          window.webkit.messageHandlers.hapticBridge.postMessage(JSON.stringify({
+            preset: presetKey,
+            pattern,
+            strength
+          }));
+        } catch (e) {}
+      }
+      if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === 'function') {
+        try { window.AndroidBridge.vibrate(JSON.stringify(pattern), strength); } catch (e) {}
       }
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         try {
           navigator.vibrate(0);
-          navigator.vibrate(preset.pattern);
+          navigator.vibrate(pattern);
         } catch (e) {}
       }
       const panel = document.getElementById('livePanel');
@@ -620,17 +835,77 @@
     function bindSpecZoneClicks() {
       document.querySelectorAll('#specLegoSvg .lego-zone').forEach(el => {
         el.onclick = () => {
-          const zone = el.getAttribute('data-zone');
-          const c = getColor(state.activeColor);
-          if (!c) return;
-          const prev = state.zones[zone] || null;
-          const isChange = prev !== null && prev !== c.id;
-          state.zones[zone] = c.id;
+          const z = el.getAttribute('data-zone');
+          if (!z) return;
+          const prev = state.zones[z] || null;
+          const isChange = prev !== null && prev !== state.activeColor;
+          state.zones[z] = state.activeColor;
+          state.history.push({
+            colorId: state.activeColor,
+            zone: z,
+            action: 'paint',
+            timestamp: Date.now(),
+            isChange,
+            prevColor: prev
+          });
           applyZones();
-          state.history.push({ colorId: c.id, zone, action: 'paint', timestamp: Date.now(), isChange, prevColor: prev });
           saveAndBroadcast();
         };
       });
+    }
+
+    function saveAndBroadcast() {
+      saveDeviceSettings();
+      saveUserProfile();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      const payload = {
+        zones: state.zones,
+        history: state.history,
+        visual: state.visual,
+        colorCount: state.colorCount,
+        colors: state.colors,
+        vibSettings: state.vibSettings,
+        updatedAt: Date.now()
+      };
+      if (channel) {
+        try { channel.postMessage(payload); } catch (e) {}
+      }
+      if (db) {
+        db.collection('colormatch_rooms').doc(ROOM_ID).set(payload, { merge: true }).catch(() => {});
+      }
+    }
+
+    function buildSpectatorUrl(roomId) {
+      const suffix = state.connMode === 'bt' ? '&conn=bt' : '';
+      try {
+        if (window.location.protocol === 'blob:' || window.location.protocol === 'about:') {
+          return 'https://votre-site.github.io/index.html?s=' + roomId + suffix;
+        }
+        return window.location.origin + window.location.pathname + '?s=' + roomId + suffix;
+      } catch (e) {
+        return '?s=' + roomId + suffix;
+      }
+    }
+
+    async function connectBluetoothDirect() {
+      const statusBtn = document.getElementById('btnSpecBluetooth');
+      if (!navigator.bluetooth || typeof navigator.bluetooth.requestDevice !== 'function') {
+        setBadge('local', 'BT non supporté (Net actif)');
+        if (statusBtn) statusBtn.textContent = 'ᛒ Indisponible';
+        return;
+      }
+      try {
+        if (statusBtn) statusBtn.textContent = 'ᛒ Recherche…';
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: ['battery_service']
+        });
+        setBadge('online', 'BT: ' + (device.name || 'Appareil'));
+        if (statusBtn) statusBtn.textContent = 'ᛒ Connecté';
+      } catch (e) {
+        setBadge('local', 'BT annulé (Net actif)');
+        if (statusBtn) statusBtn.textContent = 'ᛒ Bluetooth';
+      }
     }
 
     function initSpectator() {
@@ -672,6 +947,19 @@
         applyZones();
         saveAndBroadcast();
       };
+
+      if (CONN_PARAM === 'bt') {
+        const header = document.querySelector('#spectatorView header');
+        if (header && !document.getElementById('btnSpecBluetooth')) {
+          const btBtn = document.createElement('button');
+          btBtn.id = 'btnSpecBluetooth';
+          btBtn.className = 'px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold active:scale-95';
+          btBtn.textContent = 'ᛒ Bluetooth';
+          btBtn.onclick = connectBluetoothDirect;
+          header.insertBefore(btBtn, document.getElementById('btnSpecReset'));
+        }
+        connectBluetoothDirect();
+      }
     }
 
     function renderStealthSignalBars() {
@@ -702,17 +990,27 @@
     }
 
     function renderMagician() {
-      document.getElementById('historyCount').textContent = String(state.history.length);
+      const historyCountEl = document.getElementById('historyCount');
+      if (historyCountEl) historyCountEl.textContent = String(state.history.length);
       const list = document.getElementById('historyList');
       renderStealthSignalBars();
 
+      const latestSwatchEl = document.getElementById('latestSwatch');
+      const latestLabelEl = document.getElementById('latestLabel');
+      const latestSubEl = document.getElementById('latestSub');
+      const changeBadgeEl = document.getElementById('changeBadge');
+
       if (state.history.length === 0) {
-        document.getElementById('latestSwatch').style.backgroundColor = '#18181b';
-        document.getElementById('latestSwatch').textContent = '—';
-        document.getElementById('latestLabel').textContent = 'En attente…';
-        document.getElementById('latestSub').textContent = 'Aucune action reçue';
-        document.getElementById('changeBadge').classList.add('hidden');
-        list.innerHTML = '<div class="text-xs text-zinc-500 italic text-center py-6 border border-dashed border-white/10 rounded-xl">Les actions du spectateur s\'afficheront ici…</div>';
+        if (latestSwatchEl) {
+          latestSwatchEl.style.backgroundColor = '#18181b';
+          latestSwatchEl.textContent = '—';
+        }
+        if (latestLabelEl) latestLabelEl.textContent = 'En attente…';
+        if (latestSubEl) latestSubEl.textContent = 'Aucune action reçue';
+        if (changeBadgeEl) changeBadgeEl.classList.add('hidden');
+        if (list) {
+          list.innerHTML = '<div class="text-xs text-zinc-500 italic text-center py-6 border border-dashed border-white/10 rounded-xl">Les actions du spectateur s\'afficheront ici…</div>';
+        }
         lastHistoryLen = 0;
         return;
       }
@@ -720,13 +1018,14 @@
       const last = state.history[state.history.length - 1];
       const c = getColor(last.colorId);
       if (c) {
-        const sw = document.getElementById('latestSwatch');
-        sw.style.backgroundColor = c.hex;
-        sw.style.color = '#ffffff';
-        sw.textContent = c.code;
-        document.getElementById('latestLabel').textContent = c.name + ' — ' + last.zone;
-        document.getElementById('latestSub').textContent = formatTime(last.timestamp);
-        document.getElementById('changeBadge').classList.toggle('hidden', !last.isChange);
+        if (latestSwatchEl) {
+          latestSwatchEl.style.backgroundColor = c.hex;
+          latestSwatchEl.style.color = '#ffffff';
+          latestSwatchEl.textContent = c.code;
+        }
+        if (latestLabelEl) latestLabelEl.textContent = c.name + ' — ' + last.zone;
+        if (latestSubEl) latestSubEl.textContent = formatTime(last.timestamp);
+        if (changeBadgeEl) changeBadgeEl.classList.toggle('hidden', !last.isChange);
 
         if (state.history.length > lastHistoryLen) {
           triggerVibrate(c, last.isChange);
@@ -734,6 +1033,7 @@
       }
       lastHistoryLen = state.history.length;
 
+      if (!list) return;
       list.innerHTML = '';
       [...state.history].reverse().forEach((item) => {
         const col = getColor(item.colorId);
@@ -757,10 +1057,26 @@
     function initMagician() {
       document.title = 'Color Match Studio';
       document.getElementById('magicianView').classList.remove('hidden');
+      document.getElementById('deviceIdDisplay').textContent = DEVICE_ID;
 
       document.getElementById('btnToggleConfig').onclick = () => {
         document.getElementById('configPanel').classList.toggle('hidden');
       };
+
+      // Gestion des onglets de configuration (Visuel / Couleurs / Vibrations)
+      document.querySelectorAll('.cfg-tab').forEach(tabBtn => {
+        tabBtn.onclick = () => {
+          const target = tabBtn.getAttribute('data-cfg-tab');
+          document.querySelectorAll('.cfg-tab').forEach(b => {
+            const active = b.getAttribute('data-cfg-tab') === target;
+            b.className = 'cfg-tab py-1.5 px-2 rounded-xl text-[11px] font-semibold transition ' +
+              (active ? 'bg-blue-600 text-white shadow-sm' : 'text-zinc-400 hover:text-white');
+          });
+          document.getElementById('cfgTabVisual').classList.toggle('hidden', target !== 'visual');
+          document.getElementById('cfgTabColors').classList.toggle('hidden', target !== 'colors');
+          document.getElementById('cfgTabVibe').classList.toggle('hidden', target !== 'vibe');
+        };
+      });
 
       function renderConfigUI() {
         const visEl = document.getElementById('visualSelector');
@@ -792,117 +1108,199 @@
         };
 
         const listEl = document.getElementById('colorConfigList');
+        const vibeEl = document.getElementById('vibeConfigList');
         listEl.innerHTML = '';
+        if (vibeEl) vibeEl.innerHTML = '';
+
         getActiveColors().forEach((c, idx) => {
-          const row = document.createElement('div');
-          row.className = 'flex items-center gap-2 bg-black/40 border border-white/10 rounded-xl px-2.5 py-2';
-          const options = Object.entries(VIBRATION_PRESETS)
-            .map(([k, v]) => `<option value="${k}" ${c.vibPreset === k ? 'selected' : ''}>${v.label}</option>`)
-            .join('');
-          row.innerHTML = `
-            <input type="color" value="${c.hex}" class="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0 shrink-0" />
-            <span class="text-xs font-semibold text-white w-16 truncate">C${idx + 1}</span>
-            <select class="flex-1 bg-zinc-900 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-zinc-100 outline-none">${options}</select>
+          // Ligne dans l'onglet Couleurs
+          const colorRow = document.createElement('div');
+          colorRow.className = 'flex items-center gap-3 bg-black/40 border border-white/10 rounded-xl px-3 py-2';
+          colorRow.innerHTML = `
+            <input type="color" value="${c.hex}" class="w-9 h-9 rounded-lg cursor-pointer bg-transparent border-0 shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-semibold text-white">Couleur ${idx + 1}</div>
+              <div class="text-[10px] font-mono text-zinc-400 uppercase">${c.hex}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-white/10 text-[10px] font-mono text-zinc-300">C${idx + 1}</span>
           `;
-          row.querySelector('input[type="color"]').oninput = (e) => {
+          colorRow.querySelector('input[type="color"]').oninput = (e) => {
             c.hex = e.target.value;
+            colorRow.querySelector('.font-mono').textContent = c.hex;
+            if (vibeEl) {
+              const dot = vibeEl.querySelector(`[data-vibe-dot="${c.id}"]`);
+              if (dot) dot.style.backgroundColor = c.hex;
+            }
             applyZones();
             renderStealthSignalBars();
             saveAndBroadcast();
           };
-          row.querySelector('select').onchange = (e) => {
-            c.vibPreset = e.target.value;
-            triggerVibrate(c, false);
-            saveAndBroadcast();
-          };
-          listEl.appendChild(row);
+          listEl.appendChild(colorRow);
+
+          // Ligne dans l'onglet Vibrations
+          if (vibeEl) {
+            const options = Object.entries(VIBRATION_PRESETS)
+              .map(([k, v]) => `<option value="${k}" ${c.vibPreset === k ? 'selected' : ''}>${v.label}</option>`)
+              .join('');
+            const vibeRow = document.createElement('div');
+            vibeRow.className = 'flex items-center gap-2.5 bg-black/40 border border-white/10 rounded-xl px-3 py-2';
+            vibeRow.innerHTML = `
+              <span data-vibe-dot="${c.id}" class="w-4 h-4 rounded-full border border-white/25 shrink-0" style="background:${c.hex}"></span>
+              <span class="text-xs font-semibold text-white w-8 shrink-0">C${idx + 1}</span>
+              <select class="flex-1 bg-zinc-900 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-zinc-100 outline-none">${options}</select>
+              <button type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-zinc-200 active:scale-95 shrink-0">
+                Test
+              </button>
+            `;
+            vibeRow.querySelector('select').onchange = (e) => {
+              c.vibPreset = e.target.value;
+              triggerVibrate(c, false);
+              saveAndBroadcast();
+            };
+            vibeRow.querySelector('button').onclick = () => {
+              triggerVibrate(c, false);
+            };
+            vibeEl.appendChild(vibeRow);
+          }
         });
       }
 
       const fsOverlay = document.getElementById('fullscreenPreviewOverlay');
-      let lastPreviewTap = 0;
-      document.getElementById('btnMagPreviewFullscreen').onclick = () => {
-        const now = Date.now();
-        if (now - lastPreviewTap < 400) {
+      const btnMagPreviewFullscreen = document.getElementById('btnMagPreviewFullscreen');
+      if (btnMagPreviewFullscreen && fsOverlay) {
+        btnMagPreviewFullscreen.onclick = () => {
           renderAllVisuals();
           applyZones();
           fsOverlay.classList.remove('hidden');
-        }
-        lastPreviewTap = now;
-      };
-      document.getElementById('btnCloseFullscreenPreview').onclick = () => {
-        fsOverlay.classList.add('hidden');
-      };
+        };
+      }
+      const btnCloseFullscreenPreview = document.getElementById('btnCloseFullscreenPreview');
+      if (btnCloseFullscreenPreview && fsOverlay) {
+        btnCloseFullscreenPreview.onclick = () => {
+          fsOverlay.classList.add('hidden');
+        };
+      }
 
       function updateLinkUI() {
         const url = buildSpectatorUrl(ROOM_ID);
-        document.getElementById('roomCodeDisplay').textContent = ROOM_ID;
-        document.getElementById('spectatorUrlInput').value = url;
-        document.getElementById('qrImage').src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(url);
+        const roomEl = document.getElementById('roomCodeDisplay');
+        const inputEl = document.getElementById('spectatorUrlInput');
+        const qrEl = document.getElementById('qrImage');
+        const btnNet = document.getElementById('btnConnInternet');
+        const btnBt = document.getElementById('btnConnBluetooth');
+
+        if (roomEl) roomEl.textContent = ROOM_ID;
+        if (inputEl) inputEl.value = url;
+        if (qrEl) {
+          qrEl.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(url);
+        }
+        if (btnNet && btnBt) {
+          const isBt = state.connMode === 'bt';
+          btnNet.className = 'py-2 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 ' +
+            (!isBt ? 'bg-blue-600 border-blue-400 text-white' : 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10');
+          btnBt.className = 'py-2 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 ' +
+            (isBt ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10');
+        }
       }
-      updateLinkUI();
-
-      document.getElementById('btnCopyLink').onclick = () => {
-        const inp = document.getElementById('spectatorUrlInput');
-        inp.select();
-        inp.setSelectionRange(0, 99999);
-        try { document.execCommand('copy'); } catch (e) {}
-        const fb = document.getElementById('copyFeedback');
-        fb.classList.remove('hidden');
-        setTimeout(() => fb.classList.add('hidden'), 1800);
-      };
-
-      document.getElementById('btnOpenTest').onclick = () => {
-        window.open(buildSpectatorUrl(ROOM_ID), '_blank');
-      };
-
-      document.getElementById('btnNewRoom').onclick = () => {
-        ROOM_ID = genRoom();
-        try { localStorage.setItem('cm_device_room', ROOM_ID); } catch (e) {}
-        state.zones = {};
-        state.history = [];
-        updateLinkUI();
-        applyZones();
-        renderMagician();
-        initFirebase();
-      };
-
-      document.getElementById('btnMagReset').onclick = () => {
-        state.zones = {};
-        state.history = [];
-        applyZones();
-        renderMagician();
-        saveAndBroadcast();
-      };
-
-      document.getElementById('btnTestVibrate').onclick = () => {
-        triggerVibrate(getActiveColors()[0], false);
-      };
 
       function updateClock() {
         const now = new Date();
-        document.getElementById('lockTime').textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-        const d = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-        document.getElementById('lockDate').textContent = d.charAt(0).toUpperCase() + d.slice(1);
+        const hhmm = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+        const lockTimeEl = document.getElementById('lockTime');
+        const lockDateEl = document.getElementById('lockDate');
+        if (lockTimeEl) lockTimeEl.textContent = hhmm;
+        if (lockDateEl) lockDateEl.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
       }
-      updateClock();
-      setInterval(updateClock, 10000);
+
+      updateLinkUI();
+
+      const btnConnInternet = document.getElementById('btnConnInternet');
+      const btnConnBluetooth = document.getElementById('btnConnBluetooth');
+      if (btnConnInternet) {
+        btnConnInternet.onclick = () => {
+          state.connMode = 'net';
+          updateLinkUI();
+          saveAndBroadcast();
+        };
+      }
+      if (btnConnBluetooth) {
+        btnConnBluetooth.onclick = () => {
+          state.connMode = 'bt';
+          updateLinkUI();
+          saveAndBroadcast();
+          connectBluetoothDirect();
+        };
+      }
+
+      // Curseurs de réglage des vibrations
+      const shortRange = document.getElementById('vibShortRange');
+      const longRange = document.getElementById('vibLongRange');
+      const gapRange = document.getElementById('vibGapRange');
+      const strengthSelect = document.getElementById('vibStrengthSelect');
+      function syncVibControls() {
+        if (shortRange) {
+          shortRange.value = String(state.vibSettings.shortMs);
+          document.getElementById('vibShortVal').textContent = state.vibSettings.shortMs + 'ms';
+        }
+        if (longRange) {
+          longRange.value = String(state.vibSettings.longMs);
+          document.getElementById('vibLongVal').textContent = state.vibSettings.longMs + 'ms';
+        }
+        if (gapRange) {
+          gapRange.value = String(state.vibSettings.gapMs);
+          document.getElementById('vibGapVal').textContent = state.vibSettings.gapMs + 'ms';
+        }
+        if (strengthSelect) strengthSelect.value = state.vibSettings.strength || 'medium';
+      }
+      syncVibControls();
+      if (shortRange) shortRange.oninput = (e) => { state.vibSettings.shortMs = Number(e.target.value); syncVibControls(); saveAndBroadcast(); };
+      if (longRange) longRange.oninput = (e) => { state.vibSettings.longMs = Number(e.target.value); syncVibControls(); saveAndBroadcast(); };
+      if (gapRange) gapRange.oninput = (e) => { state.vibSettings.gapMs = Number(e.target.value); syncVibControls(); saveAndBroadcast(); };
+      if (strengthSelect) strengthSelect.onchange = (e) => { state.vibSettings.strength = e.target.value; saveAndBroadcast(); };
 
       const overlay = document.getElementById('camouflageOverlay');
-      document.getElementById('btnCamouflage').onclick = () => {
+      document.getElementById('btnCamouflage').onclick = async () => {
         renderStealthSignalBars();
         overlay.classList.remove('hidden');
+        overlay.classList.add('lockscreen-locked');
+        document.documentElement.classList.add('overflow-hidden');
         document.body.style.overflow = 'hidden';
+        await requestWakeLock();
+        try {
+          if (overlay.requestFullscreen) await overlay.requestFullscreen();
+        } catch (e) {}
       };
-      let lastTap = 0;
-      document.getElementById('btnUnlockCamo').onclick = () => {
+
+      let lastUnlockTap = 0;
+      const unlockBtn = document.getElementById('btnUnlockCamo');
+      const handleUnlockTap = async (ev) => {
+        if (ev && ev.cancelable) ev.preventDefault();
         const now = Date.now();
-        if (now - lastTap < 450) {
+        if (now - lastUnlockTap < 480) {
+          lastUnlockTap = 0;
           overlay.classList.add('hidden');
+          overlay.classList.remove('lockscreen-locked');
+          document.documentElement.classList.remove('overflow-hidden');
           document.body.style.overflow = '';
+          await releaseWakeLock();
+          try {
+            if (document.fullscreenElement && document.exitFullscreen) {
+              await document.exitFullscreen();
+            }
+          } catch (e) {}
+        } else {
+          lastUnlockTap = now;
         }
-        lastTap = now;
       };
+      unlockBtn.addEventListener('touchend', handleUnlockTap, { passive: false });
+      unlockBtn.addEventListener('click', handleUnlockTap);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !overlay.classList.contains('hidden')) {
+          requestWakeLock();
+        }
+      });
 
       renderAllVisuals();
       renderConfigUI();
