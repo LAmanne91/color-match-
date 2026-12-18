@@ -44,8 +44,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", sans-serif;
       overflow-x: hidden;
     }
-
-    /* Fond Magicien sombre */
     .magician-bg {
       background:
         radial-gradient(circle at 15% 0%, rgba(255, 255, 255, 0.05), transparent 40%),
@@ -53,27 +51,19 @@
         #09090b;
       color: #f4f4f5;
     }
-
-    /* Fond Spectateur lumineux & ludique */
     .spectator-bg {
       background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
       color: #0f172a;
     }
-
-    /* Fond faux écran de verrouillage iPhone */
     .lockscreen-bg {
       background: linear-gradient(165deg, #18181b 0%, #09090b 55%, #111827 100%);
     }
-
-    /* Verre dépoli iOS */
     .ios-glass {
       background: rgba(24, 24, 27, 0.82);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(255, 255, 255, 0.09);
     }
-
-    /* Zones SVG cliquables */
     .lego-zone {
       cursor: pointer;
       transition: fill 0.22s ease, filter 0.18s ease;
@@ -81,7 +71,6 @@
     .lego-zone:hover { filter: brightness(1.06); }
     .lego-zone:active { filter: brightness(0.92); }
 
-    /* Vibration visuelle */
     @keyframes haptic-shake {
       0%, 100% { transform: translate(0, 0); }
       20% { transform: translate(-3px, 1px); }
@@ -92,7 +81,6 @@
     .vibrate-active {
       animation: haptic-shake 0.35s ease;
     }
-
     .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
     .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
   </style>
@@ -104,76 +92,19 @@
        ====================================================================== -->
   <div id="spectatorView" class="hidden w-full min-h-[100dvh] flex flex-col justify-between px-4 py-3 safe-top safe-bottom">
     <header class="w-full max-w-md mx-auto flex items-center justify-between">
-      <div>
-        <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Color day</h1>
-      </div>
+      <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Color day</h1>
       <button id="btnSpecReset" class="px-3 py-2 rounded-xl bg-white shadow-sm border border-slate-200 text-xs font-semibold text-slate-700 active:scale-95">
         Effacer
       </button>
     </header>
 
-    <!-- Figurine LEGO complète avec mains jaunes -->
     <main class="flex-1 w-full max-w-md mx-auto flex items-center justify-center my-2">
       <div class="w-full rounded-3xl bg-white p-4 shadow-xl shadow-slate-300/60 border border-slate-200 flex items-center justify-center">
-        <svg id="specLegoSvg" viewBox="0 0 260 360" class="w-full max-w-[260px] h-auto" xmlns="http://www.w3.org/2000/svg">
-          <!-- Casquette -->
-          <g data-zone="Casquette">
-            <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round"
-              d="M92 64 C92 34, 168 34, 168 64 L168 72 L92 72 Z" />
-            <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round"
-              d="M82 68 L178 68 L186 79 C152 85, 108 85, 74 79 Z" />
-          </g>
-          <!-- Tête LEGO jaune -->
-          <rect x="98" y="79" width="64" height="50" rx="12" fill="#facc15" stroke="#18181b" stroke-width="3.5" />
-          <rect x="114" y="129" width="32" height="9" fill="#facc15" stroke="#18181b" stroke-width="3" />
-          <circle cx="117" cy="102" r="3.8" fill="#18181b" />
-          <circle cx="143" cy="102" r="3.8" fill="#18181b" />
-          <path d="M114 114 Q130 124 146 114" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
-
-          <!-- Mains LEGO jaunes -->
-          <path d="M60 202 C53 202, 50 218, 58 224 L65 218 C60 214, 61 208, 67 208 C73 208, 74 214, 69 218 L76 224 C84 218, 81 202, 74 202 Z"
-            fill="#facc15" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
-          <path d="M186 202 C179 202, 176 218, 184 224 L191 218 C186 214, 187 208, 193 208 C199 208, 200 214, 195 218 L202 224 C210 218, 207 202, 200 202 Z"
-            fill="#facc15" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
-
-          <!-- T-shirt (bras + torse) -->
-          <g data-zone="T-shirt">
-            <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round"
-              d="M84 142 L68 148 L56 202 L80 202 L88 164 Z" />
-            <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round"
-              d="M176 142 L192 148 L204 202 L180 202 L172 164 Z" />
-            <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round"
-              d="M90 138 L170 138 L180 218 L80 218 Z" />
-            <path d="M114 138 Q130 150 146 138" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" pointer-events="none" />
-          </g>
-
-          <!-- Pantalon -->
-          <g data-zone="Pantalon">
-            <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="84" y="218" width="92" height="18" rx="2" />
-            <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="84" y="236" width="42" height="58" rx="2" />
-            <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="134" y="236" width="42" height="58" rx="2" />
-          </g>
-
-          <!-- Chaussettes -->
-          <g data-zone="Chaussettes">
-            <rect data-zone="Chaussettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="84" y="294" width="42" height="20" rx="1" />
-            <rect data-zone="Chaussettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="134" y="294" width="42" height="20" rx="1" />
-          </g>
-
-          <!-- Chaussures -->
-          <g data-zone="Chaussures">
-            <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="3" x="81" y="314" width="48" height="20" />
-            <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="3" x="131" y="314" width="48" height="20" />
-          </g>
-        </svg>
+        <svg id="specLegoSvg" viewBox="0 0 260 360" class="w-full max-w-[260px] h-auto" xmlns="http://www.w3.org/2000/svg"></svg>
       </div>
     </main>
 
-    <!-- Palette des 6 couleurs -->
-    <footer class="w-full max-w-md mx-auto">
-      <div class="rounded-3xl bg-white p-3 shadow-lg border border-slate-200">
-        <div id="specColorPalette" class="grid grid-cols-6 gap-2"></div>
-    <!-- Palette des couleurs (uniquement les cases colorées) -->
+    <!-- Palette : uniquement les cases de couleur -->
     <footer class="w-full max-w-md mx-auto">
       <div class="rounded-3xl bg-white p-3 shadow-lg border border-slate-200">
         <div id="specColorPalette" class="grid grid-cols-6 gap-2"></div>
@@ -185,11 +116,11 @@
        VUE 2 : MAGICIEN ("Color Match Studio")
        ====================================================================== -->
   <div id="magicianView" class="hidden w-full max-w-lg mx-auto min-h-[100dvh] flex flex-col px-3 sm:px-4 pb-3 safe-bottom">
-    <!-- Barre supérieure sticky (toujours accessible) -->
+    <!-- Barre supérieure sticky toujours accessible -->
     <header class="sticky top-0 z-40 flex items-center justify-between py-3 mb-2 bg-[#09090b]/95 backdrop-blur-md border-b border-white/10 safe-top">
       <div class="flex items-center gap-2">
         <span class="text-base font-bold tracking-tight text-white">Color Match</span>
-        <span class="px-1.5 py-0.5 rounded-md bg-white/10 text-zinc-300 text-[10px] font-mono font-semibold">v2.2</span>
+        <span class="px-1.5 py-0.5 rounded-md bg-white/10 text-zinc-300 text-[10px] font-mono font-semibold">v2.3</span>
         <span id="connBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[10px] font-semibold">
           <span id="connDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           <span id="connText">Connexion…</span>
@@ -225,7 +156,7 @@
           Ouvrir le lien spectateur ↗
         </button>
       </div>
-      <div id="qrContainer" class="mt-3 flex justify-center">
+      <div class="mt-3 flex justify-center">
         <img id="qrImage" alt="QR Code Spectateur" class="w-36 h-36 rounded-2xl bg-white p-2 shadow-md" />
       </div>
     </section>
@@ -239,12 +170,10 @@
         </button>
       </div>
       <div id="configPanel" class="space-y-3">
-        <!-- Choix du visuel -->
         <div>
           <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-1.5">Visuel à colorier</label>
           <div id="visualSelector" class="grid grid-cols-3 gap-1.5"></div>
         </div>
-        <!-- Nombre de couleurs -->
         <div class="flex items-center justify-between gap-2 pt-1">
           <label class="text-[11px] text-zinc-300">Nombre de couleurs</label>
           <select id="colorCountSelect" class="bg-black/60 border border-white/15 rounded-lg px-2.5 py-1 text-xs text-white outline-none">
@@ -255,12 +184,11 @@
             <option value="6" selected>6 couleurs</option>
           </select>
         </div>
-        <!-- Liste des couleurs + vibrations -->
         <div id="colorConfigList" class="space-y-2 pt-1"></div>
       </div>
     </section>
 
-    <!-- Dernière information reçue + Aperçu Live -->
+    <!-- Dernière information reçue + Aperçu Live (double-tap plein écran) -->
     <section id="livePanel" class="ios-glass rounded-3xl p-4 mb-3">
       <div class="flex items-center gap-4">
         <div id="latestSwatch" class="w-16 h-16 rounded-2xl bg-zinc-900 border border-white/15 flex items-center justify-center text-lg font-bold text-zinc-500 shrink-0">
@@ -275,23 +203,6 @@
           </div>
           <p id="latestSub" class="text-xs text-zinc-400 mt-0.5">Aucune action reçue</p>
         </div>
-        <!-- Mini aperçu figurine LEGO -->
-        <div class="w-14 h-20 bg-white rounded-xl p-1 shrink-0 flex items-center justify-center">
-          <svg id="magLegoSvg" viewBox="0 0 260 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <path data-zone="Casquette" class="mag-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="5" d="M92 64 C92 34, 168 34, 168 64 L168 72 L92 72 Z" />
-            <path data-zone="Casquette" class="mag-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="5" d="M82 68 L178 68 L186 79 C152 85, 108 85, 74 79 Z" />
-            <rect x="98" y="79" width="64" height="50" rx="12" fill="#facc15" stroke="#18181b" stroke-width="5" />
-            <path d="M60 202 C53 202, 50 218, 58 224 L65 218 C60 214, 61 208, 67 208 C73 208, 74 214, 69 218 L76 224 C84 218, 81 202, 74 202 Z" fill="#facc15" stroke="#18181b" stroke-width="4" />
-            <path d="M186 202 C179 202, 176 218, 184 224 L191 218 C186 214, 187 208, 193 208 C199 208, 200 214, 195 218 L202 224 C210 218, 207 202, 200 202 Z" fill="#facc15" stroke="#18181b" stroke-width="4" />
-            <path data-zone="T-shirt" class="mag-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="5" d="M84 142 L68 148 L56 202 L80 202 L88 164 Z" />
-            <path data-zone="T-shirt" class="mag-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="5" d="M176 142 L192 148 L204 202 L180 202 L172 164 Z" />
-            <path data-zone="T-shirt" class="mag-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="5" d="M90 138 L170 138 L180 218 L80 218 Z" />
-            <rect data-zone="Pantalon" class="mag-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="5" x="84" y="218" width="92" height="18" />
-            <rect data-zone="Pantalon" class="mag-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="5" x="84" y="236" width="42" height="58" />
-            <rect data-zone="Pantalon" class="mag-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="5" x="134" y="236" width="42" height="58" />
-            <rect data-zone="Chaussettes" class="mag-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="5" x="84" y="294" width="42" height="20" />
-            <rect data-zone="Chaussettes" class="mag-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="5" x="134" y="294" width="42" height="20" />
-        <!-- Mini aperçu figurine (double-tap pour plein écran) -->
         <button id="btnMagPreviewFullscreen" title="Double-tap pour plein écran" class="w-16 h-20 bg-white rounded-xl p-1 shrink-0 flex items-center justify-center hover:ring-2 hover:ring-blue-500 transition active:scale-95">
           <svg id="magLegoSvg" viewBox="0 0 260 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"></svg>
         </button>
@@ -315,7 +226,7 @@
   </div>
 
   <!-- ======================================================================
-       OVERLAY : APERÇU PLEIN ÉCRAN (clic sur l'image côté magicien)
+       OVERLAY : APERÇU PLEIN ÉCRAN (double-tap sur l'image côté magicien)
        ====================================================================== -->
   <div id="fullscreenPreviewOverlay" class="hidden fixed inset-0 w-screen h-[100dvh] z-[9998] bg-zinc-950/95 backdrop-blur-md flex flex-col items-center justify-center p-4">
     <button id="btnCloseFullscreenPreview" class="absolute top-5 right-5 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold">
@@ -330,24 +241,19 @@
        OVERLAY : CAMOUFLAGE PLEIN ÉCRAN (Faux écran de verrouillage iPhone)
        ====================================================================== -->
   <div id="camouflageOverlay" class="hidden fixed inset-0 w-screen h-[100dvh] z-[9999] lockscreen-bg flex flex-col items-center justify-between px-6 py-8 text-center select-none">
-    <!-- Fausse barre de statut iOS : 5 ou 6 barres réseau correspondant aux couleurs -->
     <div class="w-full flex items-center justify-between text-xs text-zinc-200 px-2 safe-top">
       <span class="font-semibold">Orange F</span>
       <div class="flex items-center gap-2">
-        <svg id="stealthSignalBars" class="w-7 h-4 text-zinc-200" fill="currentColor" viewBox="0 0 36 24">
-          <!-- Généré dynamiquement selon le nombre de couleurs (5 ou 6 barres) -->
-        </svg>
+        <svg id="stealthSignalBars" class="w-7 h-4 text-zinc-200" fill="currentColor" viewBox="0 0 36 24"></svg>
         <span class="text-[11px] font-semibold text-zinc-200">84%</span>
       </div>
     </div>
 
-    <!-- Heure et Date iOS (aucune info de couleur sous l'heure) -->
     <div class="mb-auto mt-14">
       <div id="lockDate" class="text-base font-medium text-zinc-200/90 mb-1">Vendredi 18 décembre</div>
       <div id="lockTime" class="text-7xl sm:text-8xl font-light tracking-tight text-white leading-none">21:42</div>
     </div>
 
-    <!-- Icônes bas de l'écran (double-tap sur la caméra pour sortir) -->
     <div class="w-full flex items-center justify-between px-6 safe-bottom">
       <div class="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white/80">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -363,7 +269,7 @@
     </div>
   </div>
 
-  <!-- Firebase Compat SDK (fonctionne sans build sur GitHub Pages, Netlify, etc.) -->
+  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -404,118 +310,153 @@
       lego: {
         name: 'LEGO',
         svg: `
-          <g data-zone="Casquette">
-            <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M92 64 C92 34, 168 34, 168 64 L168 72 L92 72 Z" />
-            <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M82 68 L178 68 L186 79 C152 85, 108 85, 74 79 Z" />
-          </g>
-          <rect x="98" y="79" width="64" height="50" rx="12" fill="#facc15" stroke="#18181b" stroke-width="3.5" />
-          <rect x="114" y="129" width="32" height="9" fill="#facc15" stroke="#18181b" stroke-width="3" />
-          <circle cx="117" cy="102" r="3.8" fill="#18181b" /><circle cx="143" cy="102" r="3.8" fill="#18181b" />
-          <path d="M114 114 Q130 124 146 114" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
-          <path d="M60 202 C53 202, 50 218, 58 224 L65 218 C60 214, 61 208, 67 208 C73 208, 74 214, 69 218 L76 224 C84 218, 81 202, 74 202 Z" fill="#facc15" stroke="#18181b" stroke-width="3" />
-          <path d="M186 202 C179 202, 176 218, 184 224 L191 218 C186 214, 187 208, 193 208 C199 208, 200 214, 195 218 L202 224 C210 218, 207 202, 200 202 Z" fill="#facc15" stroke="#18181b" stroke-width="3" />
-          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M84 142 L68 148 L56 202 L80 202 L88 164 Z" />
-          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M176 142 L192 148 L204 202 L180 202 L172 164 Z" />
-          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M90 138 L170 138 L180 218 L80 218 Z" />
-          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="84" y="218" width="92" height="18" rx="2" />
-          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="84" y="236" width="42" height="58" rx="2" />
-          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="134" y="236" width="42" height="58" rx="2" />
-          <rect data-zone="Chaussettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="84" y="294" width="42" height="20" rx="1" />
-          <rect data-zone="Chaussettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="134" y="294" width="42" height="20" rx="1" />
-          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="3" x="81" y="314" width="48" height="20" />
-          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="3" x="131" y="314" width="48" height="20" />`
+          <!-- Tenon LEGO sur la tête -->
+          <rect x="111" y="22" width="38" height="16" rx="4" fill="#facc15" stroke="#18181b" stroke-width="3.5" />
+          <!-- Tête LEGO rectangulaire arrondie -->
+          <rect x="92" y="38" width="76" height="66" rx="16" fill="#facc15" stroke="#18181b" stroke-width="3.5" />
+          <rect x="112" y="104" width="36" height="8" fill="#facc15" stroke="#18181b" stroke-width="3" />
+          <circle cx="114" cy="68" r="4" fill="#18181b" /><circle cx="146" cy="68" r="4" fill="#18181b" />
+          <path d="M113 82 Q130 94 147 82" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
+          <!-- Bras gauche & droit -->
+          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M88 122 C74 122, 68 140, 62 158 L48 198 L72 204 L82 166 L88 148 Z" />
+          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M172 122 C186 122, 192 140, 198 158 L212 198 L188 204 L178 166 L172 148 Z" />
+          <!-- Mains LEGO en pince (jaunes) -->
+          <path d="M52 201 C41 206, 36 222, 46 234 L53 228 C47 220, 50 211, 58 211 C66 211, 69 220, 63 228 L70 234 C80 222, 75 206, 64 201 Z" fill="#facc15" stroke="#18181b" stroke-width="3.2" stroke-linejoin="round" />
+          <path d="M196 201 C185 206, 180 222, 190 234 L197 228 C191 220, 194 211, 202 211 C210 211, 213 220, 207 228 L214 234 C224 222, 219 206, 208 201 Z" fill="#facc15" stroke="#18181b" stroke-width="3.2" stroke-linejoin="round" />
+          <!-- Torse trapézoïdal -->
+          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M90 112 L170 112 L182 212 L78 212 Z" />
+          <!-- Ceinture / Hanches -->
+          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="82" y="212" width="96" height="20" rx="2" />
+          <!-- Jambes -->
+          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="82" y="232" width="44" height="58" rx="1" />
+          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="134" y="232" width="44" height="58" rx="1" />
+          <!-- Chaussettes -->
+          <rect data-zone="Chaussettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="82" y="290" width="44" height="20" rx="1" />
+          <rect data-zone="Chaussettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" x="134" y="290" width="44" height="20" rx="1" />
+          <!-- Chaussures -->
+          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="2" x="80" y="310" width="48" height="26" />
+          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="2" x="132" y="310" width="48" height="26" />`
       },
       mario: {
         name: 'Mario',
         svg: `
-          <!-- Casquette Mario détaillée -->
-          <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M76 92 C72 42, 188 42, 184 92 Z" />
-          <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M62 92 C98 80, 162 80, 198 92 C176 106, 84 106, 62 92 Z" />
-          <circle cx="130" cy="64" r="15" fill="#fff" stroke="#18181b" stroke-width="2.5" />
-          <text x="130" y="70" text-anchor="middle" font-size="16" font-weight="900" fill="#18181b">M</text>
+          <!-- Casquette -->
+          <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M62 88 C58 28, 198 28, 196 86 C160 80, 100 80, 62 88 Z" />
+          <path data-zone="Casquette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M54 90 C92 74, 168 74, 206 88 C184 102, 76 102, 54 90 Z" />
+          <circle cx="130" cy="58" r="18" fill="#fff" stroke="#18181b" stroke-width="2.5" />
+          <path d="M119 67 L123 49 L130 60 L137 49 L141 67" fill="none" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
           <!-- Oreilles & Visage -->
-          <circle cx="90" cy="128" r="10" fill="#fde68a" stroke="#18181b" stroke-width="3" />
-          <circle cx="170" cy="128" r="10" fill="#fde68a" stroke="#18181b" stroke-width="3" />
-          <path d="M92 110 C92 158, 108 168, 130 168 C152 168, 168 158, 168 110 Z" fill="#fde68a" stroke="#18181b" stroke-width="3.5" />
-          <!-- Yeux & sourcils -->
-          <ellipse cx="115" cy="122" rx="6" ry="9" fill="#fff" stroke="#18181b" stroke-width="2" />
-          <ellipse cx="145" cy="122" rx="6" ry="9" fill="#fff" stroke="#18181b" stroke-width="2" />
-          <circle cx="116" cy="123" r="3.5" fill="#18181b" /><circle cx="144" cy="123" r="3.5" fill="#18181b" />
-          <!-- Nez & Moustache emblématique -->
-          <path d="M98 144 C106 154, 118 154, 130 148 C142 154, 154 154, 162 144 C156 138, 142 140, 130 142 C118 140, 104 138, 98 144 Z" fill="#18181b" />
-          <ellipse cx="130" cy="136" rx="14" ry="11" fill="#fde68a" stroke="#18181b" stroke-width="2.5" />
+          <path d="M78 106 C64 102, 62 128, 78 134" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <path d="M182 106 C196 102, 198 128, 182 134" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <path d="M78 96 C78 150, 100 166, 130 166 C160 166, 182 150, 182 96 Z" fill="#fde68a" stroke="#18181b" stroke-width="3.5" />
+          <!-- Yeux -->
+          <ellipse cx="114" cy="116" rx="8" ry="12" fill="#fff" stroke="#18181b" stroke-width="2.5" />
+          <ellipse cx="146" cy="116" rx="8" ry="12" fill="#fff" stroke="#18181b" stroke-width="2.5" />
+          <ellipse cx="116" cy="118" rx="4" ry="7" fill="#18181b" />
+          <ellipse cx="144" cy="118" rx="4" ry="7" fill="#18181b" />
+          <!-- Moustache & Nez -->
+          <path d="M94 140 C102 156, 118 154, 130 146 C142 154, 158 156, 166 140 C158 134, 142 136, 130 138 C118 136, 102 134, 94 140 Z" fill="#18181b" />
+          <ellipse cx="130" cy="133" rx="17" ry="13" fill="#fde68a" stroke="#18181b" stroke-width="3" />
           <!-- T-shirt & Bras -->
-          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M84 168 L52 204 L68 220 L88 196 L172 196 L192 220 L208 204 L176 168 Z" />
-          <!-- Gants blancs -->
-          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="56" cy="218" r="16" />
-          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="204" cy="218" r="16" />
+          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M84 166 L44 202 L60 218 L86 196 L174 196 L200 218 L216 202 L176 166 Z" />
+          <!-- Gants -->
+          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="48" cy="218" r="18" />
+          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="212" cy="218" r="18" />
           <!-- Salopette -->
-          <path data-zone="Salopette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M92 172 L106 172 L106 198 L154 198 L154 172 L168 172 L176 226 L178 296 L138 296 L134 252 L126 252 L122 296 L82 296 L84 226 Z" />
-          <circle cx="101" cy="208" r="6" fill="#facc15" stroke="#18181b" stroke-width="2" />
-          <circle cx="159" cy="208" r="6" fill="#facc15" stroke="#18181b" stroke-width="2" />
+          <path data-zone="Salopette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M92 168 L108 168 L108 196 L152 196 L152 168 L168 168 L178 230 L176 294 L138 294 L134 252 L126 252 L122 294 L84 294 L82 230 Z" />
+          <circle cx="101" cy="208" r="7" fill="#facc15" stroke="#18181b" stroke-width="2.5" />
+          <circle cx="159" cy="208" r="7" fill="#facc15" stroke="#18181b" stroke-width="2.5" />
           <!-- Chaussures -->
-          <path data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M72 308 C72 294, 124 294, 126 310 L126 322 L72 322 Z" />
-          <path data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M134 310 C136 294, 188 294, 188 308 L188 322 L134 322 Z" />`
+          <path data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M70 308 C70 290, 126 290, 128 310 L128 326 L70 326 Z" />
+          <path data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M132 310 C134 290, 190 290, 190 308 L190 326 L132 326 Z" />`
       },
-      minion: {
-        name: 'Minion',
+      fleur: {
+        name: 'Fleur',
         svg: `
-          <rect data-zone="Corps" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="58" x="72" y="54" width="116" height="218" />
-          <rect x="72" y="102" width="116" height="16" fill="#18181b" />
-          <circle data-zone="Lunettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" cx="110" cy="110" r="24" />
-          <circle data-zone="Lunettes" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" cx="150" cy="110" r="24" />
-          <circle cx="110" cy="110" r="14" fill="#fff" stroke="#18181b" stroke-width="2.5" /><circle cx="110" cy="110" r="6" fill="#18181b" />
-          <circle cx="150" cy="110" r="14" fill="#fff" stroke="#18181b" stroke-width="2.5" /><circle cx="150" cy="110" r="6" fill="#18181b" />
-          <path d="M112 156 Q130 168 148 156" fill="none" stroke="#18181b" stroke-width="3.5" stroke-linecap="round" />
-          <path data-zone="Salopette" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M72 192 L188 192 L188 228 C188 265, 162 280, 130 280 C98 280, 72 265, 72 228 Z" />
-          <rect data-zone="Poche" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3" rx="6" x="112" y="210" width="36" height="28" />
-          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="10" x="84" y="280" width="40" height="32" />
-          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="10" x="136" y="280" width="40" height="32" />`
+          <!-- Tige -->
+          <rect x="125" y="138" width="10" height="106" fill="#16a34a" stroke="#18181b" stroke-width="3" />
+          <!-- 1 seule feuille -->
+          <path data-zone="Feuille" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M130 202 C158 196, 184 176, 190 152 C164 156, 140 172, 130 202 Z" />
+          <!-- Tulipe (Pétales) -->
+          <path data-zone="Pétale centre" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M110 86 L130 56 L150 86 Z" />
+          <path data-zone="Pétale gauche" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M130 142 C82 142, 76 92, 98 64 C116 74, 130 96, 130 142 Z" />
+          <path data-zone="Pétale droit" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M130 142 C178 142, 184 92, 162 64 C144 74, 130 96, 130 142 Z" />
+          <!-- Pot de fleur -->
+          <rect data-zone="Bord du pot" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="6" x="78" y="236" width="104" height="24" />
+          <path data-zone="Pot" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M88 260 L172 260 L158 332 L102 332 Z" />`
       },
       mickey: {
         name: 'Mickey',
         svg: `
-          <!-- Oreilles rondes emblématiques -->
-          <circle data-zone="Oreilles" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="76" cy="68" r="30" />
-          <circle data-zone="Oreilles" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="184" cy="68" r="30" />
-          <!-- Tête & Visage classique Mickey -->
-          <circle cx="130" cy="118" r="44" fill="#18181b" stroke="#18181b" stroke-width="3.5" />
-          <path d="M130 100 C116 86, 98 98, 102 122 C90 128, 92 146, 110 150 C118 158, 142 158, 150 150 C168 146, 170 128, 158 122 C162 98, 144 86, 130 100 Z" fill="#fde68a" />
-          <ellipse cx="119" cy="114" rx="5.5" ry="11" fill="#fff" stroke="#18181b" stroke-width="1.5" />
-          <ellipse cx="141" cy="114" rx="5.5" ry="11" fill="#fff" stroke="#18181b" stroke-width="1.5" />
-          <ellipse cx="120" cy="117" rx="3" ry="5.5" fill="#18181b" />
-          <ellipse cx="140" cy="117" rx="3" ry="5.5" fill="#18181b" />
-          <ellipse cx="130" cy="129" rx="9" ry="5.5" fill="#18181b" />
-          <path d="M112 138 Q130 152 148 138" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" />
+          <!-- Oreilles rondes -->
+          <circle data-zone="Oreilles" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="74" cy="64" r="30" />
+          <circle data-zone="Oreilles" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="186" cy="64" r="30" />
+          <!-- Tête -->
+          <circle cx="130" cy="116" r="44" fill="#18181b" stroke="#18181b" stroke-width="3.5" />
+          <path d="M130 98 C116 84, 98 96, 102 120 C90 126, 92 144, 110 148 C118 156, 142 156, 150 148 C168 144, 170 126, 158 120 C162 96, 144 84, 130 98 Z" fill="#fde68a" />
+          <ellipse cx="119" cy="112" rx="5.5" ry="11" fill="#fff" stroke="#18181b" stroke-width="1.5" />
+          <ellipse cx="141" cy="112" rx="5.5" ry="11" fill="#fff" stroke="#18181b" stroke-width="1.5" />
+          <ellipse cx="120" cy="115" rx="3" ry="5.5" fill="#18181b" />
+          <ellipse cx="140" cy="115" rx="3" ry="5.5" fill="#18181b" />
+          <ellipse cx="130" cy="127" rx="9" ry="5.5" fill="#18181b" />
+          <path d="M112 136 Q130 150 148 136" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" />
+          <!-- Queue -->
+          <path d="M86 248 C58 250, 44 268, 52 288" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
           <!-- Bras & Torse -->
-          <path data-zone="Torse" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M98 164 L64 206 L74 218 L104 188 L156 188 L186 218 L196 206 L162 164 Z" />
-          <rect data-zone="Torse" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="14" x="94" y="164" width="72" height="54" />
+          <path data-zone="Torse" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" d="M98 162 L64 204 L74 216 L104 186 L156 186 L190 148 L198 158 L162 186 Z" />
+          <rect data-zone="Torse" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="14" x="94" y="162" width="72" height="54" />
           <!-- Gants -->
-          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="62" cy="214" r="16" />
-          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="198" cy="214" r="16" />
-          <!-- Short emblématique avec 2 boutons -->
-          <rect data-zone="Short" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="16" x="86" y="214" width="88" height="56" />
-          <ellipse cx="114" cy="240" rx="7" ry="12" fill="#fff" stroke="#18181b" stroke-width="2" />
-          <ellipse cx="146" cy="240" rx="7" ry="12" fill="#fff" stroke="#18181b" stroke-width="2" />
+          <circle data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="62" cy="212" r="16" />
+          <path data-zone="Gants" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M188 148 C184 134, 198 122, 206 134 L224 146 C234 152, 232 168, 218 168 L196 164 Z" />
+          <!-- Short à 2 boutons -->
+          <rect data-zone="Short" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" rx="16" x="86" y="212" width="88" height="56" />
+          <ellipse cx="114" cy="238" rx="7" ry="12" fill="#fff" stroke="#18181b" stroke-width="2" />
+          <ellipse cx="146" cy="238" rx="7" ry="12" fill="#fff" stroke="#18181b" stroke-width="2" />
           <!-- Jambes -->
-          <rect x="104" y="270" width="12" height="28" fill="#18181b" />
-          <rect x="144" y="270" width="12" height="28" fill="#18181b" />
+          <rect x="104" y="268" width="12" height="28" fill="#18181b" />
+          <rect x="144" y="268" width="12" height="28" fill="#18181b" />
           <!-- Grosses chaussures -->
-          <ellipse data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="98" cy="310" rx="30" ry="16" />
-          <ellipse data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="162" cy="310" rx="30" ry="16" />`
+          <ellipse data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="98" cy="308" rx="30" ry="16" />
+          <ellipse data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" cx="162" cy="308" rx="30" ry="16" />`
       },
       simple: {
         name: 'Bonhomme',
         svg: `
-          <circle data-zone="Chapeau" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" cx="130" cy="52" r="24" />
-          <circle cx="130" cy="108" r="38" fill="#fde68a" stroke="#18181b" stroke-width="4" />
-          <circle cx="118" cy="102" r="4" fill="#18181b" /><circle cx="142" cy="102" r="4" fill="#18181b" />
-          <path d="M116 120 Q130 132 144 120" fill="none" stroke="#18181b" stroke-width="3.5" stroke-linecap="round" />
-          <rect data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" rx="18" x="86" y="150" width="88" height="82" />
-          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" rx="8" x="88" y="232" width="38" height="68" />
-          <rect data-zone="Pantalon" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" rx="8" x="134" y="232" width="38" height="68" />
-          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" rx="12" x="78" y="300" width="50" height="24" />
-          <rect data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="4" rx="12" x="132" y="300" width="50" height="24" />`
+          <!-- Cheveux en épis -->
+          <path data-zone="Cheveux" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M84 74 C82 32, 148 22, 168 42 C178 38, 190 50, 184 62 C192 68, 192 80, 178 82 C164 72, 148 76, 134 68 C118 78, 98 76, 84 74 Z" />
+          <!-- Oreilles -->
+          <circle cx="80" cy="96" r="10" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <circle cx="180" cy="96" r="10" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <!-- Tête -->
+          <path d="M84 76 C84 128, 102 146, 130 146 C158 146, 176 128, 176 76 C158 68, 102 68, 84 76 Z" fill="#fde68a" stroke="#18181b" stroke-width="3.5" />
+          <!-- Œil gauche ouvert & Œil droit clin d'œil -->
+          <ellipse cx="110" cy="98" rx="10" ry="11" fill="#fff" stroke="#18181b" stroke-width="2.5" />
+          <circle cx="112" cy="99" r="5" fill="#18181b" />
+          <circle cx="114" cy="97" r="1.8" fill="#fff" />
+          <path d="M138 98 Q150 88 162 98" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
+          <path d="M139 102 Q150 100 161 102" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" />
+          <!-- Nez & Sourire -->
+          <path d="M128 110 C123 114, 126 118, 131 116" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M130 128 Q148 130 156 114" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
+          <!-- Cou -->
+          <rect x="120" y="146" width="20" height="14" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <!-- Bras gauche abaissé + main -->
+          <path d="M90 198 L62 248 L72 254 L100 206 Z" fill="#fde68a" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
+          <circle cx="62" cy="258" r="10" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <!-- Bras droit levé (salut) + main -->
+          <path d="M170 198 L194 214 L204 166 L216 170 L204 226 L166 206 Z" fill="#fde68a" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
+          <path d="M204 166 C198 158, 198 144, 206 144 C210 144, 212 152, 212 152 C214 140, 222 142, 220 156 C224 148, 230 152, 224 166 L214 176 Z" fill="#fde68a" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
+          <!-- T-shirt col V -->
+          <path data-zone="T-shirt" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M98 158 L130 180 L162 158 L190 192 L172 206 L164 196 L164 252 L96 252 L96 196 L88 206 L70 192 Z" />
+          <path d="M110 158 L130 174 L150 158" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round" />
+          <!-- Short -->
+          <path data-zone="Short" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M96 252 L164 252 L166 300 L138 300 L130 272 L122 300 L94 300 Z" />
+          <!-- Jambes -->
+          <rect x="102" y="300" width="14" height="26" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <rect x="144" y="300" width="14" height="26" fill="#fde68a" stroke="#18181b" stroke-width="3" />
+          <!-- Chaussures -->
+          <path data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M88 336 C88 324, 118 322, 120 332 L120 342 L88 342 Z" />
+          <path data-zone="Chaussures" class="lego-zone" fill="#e4e4e7" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" d="M140 332 C142 322, 172 324, 172 336 L172 342 L140 342 Z" />`
       },
       shapes: {
         name: '5 Formes',
@@ -537,12 +478,8 @@
       history: []
     };
 
-    function getActiveColors() {
-      return state.colors.slice(0, state.colorCount);
-    }
-    function getColor(id) {
-      return state.colors.find(c => c.id === id);
-    }
+    function getActiveColors() { return state.colors.slice(0, state.colorCount); }
+    function getColor(id) { return state.colors.find(c => c.id === id); }
     function formatTime(ts) {
       return new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
@@ -553,7 +490,6 @@
       return out;
     }
 
-    // Détection du rôle & de la salle via l'URL (?s=XXXX)
     const params = new URLSearchParams(window.location.search || '');
     const shortRoom = params.get('s');
     const ROLE = (shortRoom || params.get('role') === 'spectator') ? 'spectator' : 'magician';
@@ -588,7 +524,7 @@
     } catch (e) {}
 
     // =========================================================================
-    // 2. SYNCHRONISATION TEMPS RÉEL (Firebase + Local fallback)
+    // 2. SYNCHRONISATION TEMPS RÉEL (Firebase + Repli local)
     // =========================================================================
     function setBadge(status, label) {
       const b = document.getElementById('connBadge');
@@ -623,9 +559,7 @@
             if (Array.isArray(data.colors)) state.colors = data.colors;
             onRemoteUpdate();
           }
-        }, () => {
-          setBadge('local', 'Mode local');
-        });
+        }, () => setBadge('local', 'Mode local'));
       } catch (e) {
         setBadge('local', 'Mode local');
       }
@@ -670,7 +604,7 @@
     }
 
     // =========================================================================
-    // 3. RENDU DES VISUELS & VIBRATIONS
+    // 3. RENDU, VIBRATIONS & VUES
     // =========================================================================
     function renderAllVisuals() {
       const def = VISUALS[state.visual] || VISUALS.lego;
@@ -705,12 +639,16 @@
 
     function triggerVibrate(c, isChange) {
       if (!c) return;
-      const preset = VIBRATION_PRESETS[c.vibPreset] || VIBRATION_PRESETS['1_short'];
-      const pattern = isChange ? [80, 50, 80, 50, 180] : preset.pattern;
+      const presetKey = isChange ? '2_long' : (c.vibPreset || '1_short');
+      const preset = VIBRATION_PRESETS[presetKey] || VIBRATION_PRESETS['1_short'];
+
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.hapticBridge) {
+        try { window.webkit.messageHandlers.hapticBridge.postMessage(presetKey); } catch (e) {}
+      }
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         try {
           navigator.vibrate(0);
-          navigator.vibrate(pattern);
+          navigator.vibrate(preset.pattern);
         } catch (e) {}
       }
       const panel = document.getElementById('livePanel');
@@ -721,7 +659,6 @@
       }
     }
 
-    // Débloquer l'API vibration dès la première interaction sur la page
     window.addEventListener('pointerdown', () => {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         try { navigator.vibrate(1); } catch (e) {}
@@ -740,8 +677,6 @@
           const isChange = prev !== null && prev !== c.id;
           state.zones[zone] = c.id;
           applyZones();
-          const specStatus = document.getElementById('specStatus');
-          if (specStatus) specStatus.textContent = zone + ' → ' + c.name;
           state.history.push({ colorId: c.id, zone, action: 'paint', timestamp: Date.now(), isChange, prevColor: prev });
           saveAndBroadcast();
         };
@@ -770,17 +705,12 @@
           btn.innerHTML = active ? '<span class="w-2.5 h-2.5 rounded-full bg-white shadow"></span>' : '';
           btn.onclick = () => {
             state.activeColor = c.id;
-            const activeLbl = document.getElementById('specActiveLabel');
-            if (activeLbl) activeLbl.textContent = c.name;
             renderPalette();
             state.history.push({ colorId: c.id, zone: 'Couleur choisie', action: 'select', timestamp: Date.now(), isChange: false });
             saveAndBroadcast();
           };
           palette.appendChild(btn);
         });
-        const cur = getColor(state.activeColor);
-        const activeLbl = document.getElementById('specActiveLabel');
-        if (cur && activeLbl) activeLbl.textContent = cur.name;
       }
       window._renderSpecPalette = renderPalette;
       renderAllVisuals();
@@ -855,7 +785,7 @@
       lastHistoryLen = state.history.length;
 
       list.innerHTML = '';
-      [...state.history].reverse().forEach((item, i) => {
+      [...state.history].reverse().forEach((item) => {
         const col = getColor(item.colorId);
         if (!col) return;
         const row = document.createElement('div');
@@ -878,8 +808,11 @@
       document.title = 'Color Match Studio';
       document.getElementById('magicianView').classList.remove('hidden');
 
+      document.getElementById('btnToggleConfig').onclick = () => {
+        document.getElementById('configPanel').classList.toggle('hidden');
+      };
+
       function renderConfigUI() {
-        // Sélecteur des 6 visuels
         const visEl = document.getElementById('visualSelector');
         visEl.innerHTML = '';
         Object.keys(VISUALS).forEach(key => {
@@ -899,16 +832,15 @@
           visEl.appendChild(b);
         });
 
-        // Nombre de couleurs
         const countSel = document.getElementById('colorCountSelect');
         countSel.value = String(state.colorCount);
         countSel.onchange = () => {
-          state.colorCount = parseInt(countSel.value, 10) || 5;
+          state.colorCount = parseInt(countSel.value, 10) || 6;
           renderConfigUI();
+          renderStealthSignalBars();
           saveAndBroadcast();
         };
 
-        // Lignes de couleurs + vibrations
         const listEl = document.getElementById('colorConfigList');
         listEl.innerHTML = '';
         getActiveColors().forEach((c, idx) => {
@@ -925,6 +857,7 @@
           row.querySelector('input[type="color"]').oninput = (e) => {
             c.hex = e.target.value;
             applyZones();
+            renderStealthSignalBars();
             saveAndBroadcast();
           };
           row.querySelector('select').onchange = (e) => {
@@ -935,17 +868,12 @@
           listEl.appendChild(row);
         });
       }
-      // Plein écran au DOUBLE-TAP sur la miniature
+
       const fsOverlay = document.getElementById('fullscreenPreviewOverlay');
-      let lastPreviewTap = 0;
       document.getElementById('btnMagPreviewFullscreen').onclick = () => {
-        const now = Date.now();
-        if (now - lastPreviewTap < 400) {
-          renderAllVisuals();
-          applyZones();
-          fsOverlay.classList.remove('hidden');
-        }
-        lastPreviewTap = now;
+        renderAllVisuals();
+        applyZones();
+        fsOverlay.classList.remove('hidden');
       };
       document.getElementById('btnCloseFullscreenPreview').onclick = () => {
         fsOverlay.classList.add('hidden');
@@ -970,14 +898,14 @@
       };
 
       document.getElementById('btnOpenTest').onclick = () => {
-        const url = buildSpectatorUrl(ROOM_ID);
-        window.open(url, '_blank');
+        window.open(buildSpectatorUrl(ROOM_ID), '_blank');
       };
 
       document.getElementById('btnNewRoom').onclick = () => {
         ROOM_ID = genRoom();
         try { localStorage.setItem('cm_device_room', ROOM_ID); } catch (e) {}
-        state = { activeColor: 'rouge', zones: {}, history: [] };
+        state.zones = {};
+        state.history = [];
         updateLinkUI();
         applyZones();
         renderMagician();
@@ -996,7 +924,6 @@
         triggerVibrate(getActiveColors()[0], false);
       };
 
-      // Horloge écran de verrouillage
       function updateClock() {
         const now = new Date();
         document.getElementById('lockTime').textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -1006,9 +933,9 @@
       updateClock();
       setInterval(updateClock, 10000);
 
-      // Camouflage plein écran
       const overlay = document.getElementById('camouflageOverlay');
       document.getElementById('btnCamouflage').onclick = () => {
+        renderStealthSignalBars();
         overlay.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
       };
@@ -1027,7 +954,6 @@
       renderMagician();
     }
 
-    // Démarrage propre
     if (ROLE === 'spectator') {
       initSpectator();
     } else {
@@ -1036,7 +962,7 @@
     initFirebase();
 
     // =========================================================================
-    // 4. CONFIGURATION PWA (Installation sur l'écran d'accueil iPhone)
+    // 4. CONFIGURATION PWA
     // =========================================================================
     (function setupPWA() {
       try {
