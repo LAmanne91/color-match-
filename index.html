@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Color day – jeu de coloriage en ligne</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Color day (colorday) : le jeu de coloriage où l'on choisit ses couleurs et où l'on colorie un personnage, un Minion, un Mario ou des formes. Simple, gratuit, sans inscription.">
+<meta name="keywords" content="Color day, colorday, jeu de coloriage, coloriage en ligne, colorier personnage, Color Match Studio">
+<meta name="theme-color" content="#fbf9f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Color day">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Color day – jeu de coloriage">
+<meta property="og:description" content="Choisis une couleur, touche une zone et colorie. Color day, le coloriage qui tient dans ta poche.">
+<meta property="og:site_name" content="Color day">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Color day","alternateName":"colorday","applicationCategory":"GameApplication","operatingSystem":"iOS, Android, Web","description":"Jeu de coloriage en ligne : colorie un personnage zone par zone avec ta palette.","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<link rel="apple-touch-icon" id="touchIcon" href="">
+<link rel="manifest" id="manifestLink" href="">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body.noscroll{overflow:hidden;position:fixed;width:100%}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+svg.fig{width:100%;height:100%;display:block}
+svg.fig .z{transition:fill .15s}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px) rotate(-.6deg)}35%{transform:translateX(7px) rotate(.6deg)}55%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+body.shake #app{animation:shake .4s}
+
+/* ===== Spectateur ===== */
+#spec{min-height:100dvh;width:100%;display:flex;flex-direction:column;background:#fbf9f4;color:#2b2a33;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#spec header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+#spec h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em}
+#spec h1 span{display:inline-block;transform:rotate(-3deg)}
+.btn-erase{border:2px solid #2b2a33;background:#fff;border-radius:999px;padding:8px 18px;font-weight:700;color:#2b2a33}
+.btn-erase:active{background:#2b2a33;color:#fff}
+#specFig{flex:1;min-height:0;padding:4px 28px 12px;display:flex;justify-content:center}
+#specFig svg{max-height:62dvh;width:auto;max-width:100%;aspect-ratio:2/3}
+#palette{display:flex;justify-content:center;gap:14px;padding:16px 16px 22px;flex-wrap:wrap;background:#fff;border-top:2px solid #e9e5da}
+.sw{width:52px;height:52px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #cfcabd;padding:0}
+.sw.on{box-shadow:0 0 0 4px #2b2a33;transform:scale(1.12)}
+
+/* ===== Magicien ===== */
+#mag{min-height:100dvh;background:#15141b;color:#ece9f5;padding-bottom:env(safe-area-inset-bottom)}
+#mag header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#15141bf2;backdrop-filter:blur(10px);border-bottom:1px solid #2c2a38}
+#mag h1{font-size:17px;margin:0;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:11px;padding:3px 8px;border-radius:99px;background:#2c2a38;color:#b9b5cc}
+.st{font-size:12px;display:flex;align-items:center;gap:5px;color:#b9b5cc}
+.st i{width:8px;height:8px;border-radius:50%;background:#e9a23b}
+.st.on i{background:#3ddc84}
+.hb{border:1px solid #3b384b;background:#211f2b;color:#ece9f5;border-radius:10px;padding:7px 11px;font-size:13px}
+.hb:active{background:#34314a}
+main{max-width:640px;margin:0 auto;padding:14px;display:grid;gap:14px}
+.card{background:#1e1c28;border:1px solid #2c2a38;border-radius:14px;padding:14px}
+.card h2{margin:0 0 10px;font-size:15px;font-weight:700}
+.share{display:flex;gap:14px;align-items:center}
+#qr{background:#fff;padding:6px;border-radius:10px;width:152px;height:152px;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:#222;word-break:break-all}
+.share .col{flex:1;min-width:0;display:grid;gap:8px}
+.url{font-size:12px;color:#b9b5cc;word-break:break-all}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:9px 0;border-radius:10px;border:1px solid #3b384b;background:#211f2b;color:#ece9f5;font-weight:700}
+.seg button.on{background:#ece9f5;color:#15141b}
+select{background:#211f2b;color:#ece9f5;border:1px solid #3b384b;border-radius:10px;padding:9px;font:inherit;font-size:14px}
+.crow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #2c2a38}
+.crow:first-of-type{border-top:0}
+.crow b{width:20px;text-align:center;color:#b9b5cc}
+.crow select{flex:1}
+.rb{width:44px;height:44px;border-radius:50%;padding:4px;background:conic-gradient(#f33,#fd2,#3d4,#2dd,#34f,#d3d,#f33);flex:none}
+.rb input{width:100%;height:100%;border:0;padding:0;border-radius:50%;background:none}
+.rb input::-webkit-color-swatch-wrapper{padding:0}
+.rb input::-webkit-color-swatch{border:3px solid #15141b;border-radius:50%}
+.rb input::-moz-color-swatch{border:3px solid #15141b;border-radius:50%}
+.live{display:flex;gap:14px}
+#thumb{width:130px;height:195px;background:#fbf9f4;border-radius:12px;flex:none;padding:6px}
+#thumb.full{position:fixed;inset:0;width:100%;height:100%;z-index:900;border-radius:0;padding:24px}
+.info{flex:1;min-width:0}
+#lastAct{font-size:15px;font-weight:600;min-height:22px}
+.chg{display:inline-block;margin-top:6px;background:#e9a23b;color:#15141b;font-weight:800;font-size:12px;padding:3px 9px;border-radius:99px}
+#hist{margin:10px 0 0;padding:0;list-style:none;max-height:150px;overflow:auto;font-size:12px;color:#b9b5cc}
+#hist li{padding:3px 0;display:flex;gap:6px;align-items:center}
+#hist .d{width:10px;height:10px;border-radius:50%;flex:none}
+.hint{font-size:11px;color:#8d89a3;margin-top:6px}
+
+/* ===== Camouflage ===== */
+#camo{position:fixed;inset:0;width:100vw;height:100dvh;z-index:9999;background:radial-gradient(120% 80% at 30% 10%,#3a3f63,#14152a 60%,#0a0a14);color:#fff;display:flex;flex-direction:column;align-items:center;font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;touch-action:none}
+#camo .top{width:100%;display:flex;justify-content:space-between;align-items:flex-end;padding:calc(14px + env(safe-area-inset-top)) 28px 0;font-size:15px;font-weight:600}
+#bars{display:flex;align-items:flex-end;gap:4px;height:22px}
+#bars i{display:block;width:7px;border-radius:2px;background:rgba(255,255,255,.28);transition:background .2s}
+#bars i.last{outline:1.5px solid rgba(255,255,255,.75);outline-offset:1px}
+.lock{margin-top:44px;font-size:15px;opacity:.9}
+.clock{font-size:92px;font-weight:300;letter-spacing:-.02em;line-height:1;margin-top:4px}
+.sp{flex:1}
+#camo .bot{width:100%;display:flex;justify-content:space-between;padding:0 40px calc(40px + env(safe-area-inset-bottom))}
+.bb{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.bb svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.home{width:140px;height:5px;border-radius:3px;background:rgba(255,255,255,.7);position:absolute;bottom:calc(8px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- Spectateur -->
+<section id="spec" class="hidden">
+  <header><h1><span>Color day</span></h1><button class="btn-erase" id="erase">Effacer</button></header>
+  <div id="specFig"></div>
+  <div id="palette"></div>
+</section>
+
+<!-- Magicien -->
+<section id="mag" class="hidden">
+  <header>
+    <h1>Color Match Studio</h1>
+    <span class="badge">v1.0</span>
+    <span class="st" id="status"><i></i><b>Mode local</b></span>
+    <button class="hb" id="camoBtn">Camouflage</button>
+    <button class="hb" id="resetBtn">Reset</button>
+  </header>
+  <main>
+    <div class="card share">
+      <div id="qr"></div>
+      <div class="col">
+        <div class="url" id="specUrl"></div>
+        <div class="row"><button class="hb" id="copyBtn">Copier</button><button class="hb" id="newRoom">Nouvelle salle</button></div>
+        <div class="hint">Salle <b id="roomId"></b>. Le spectateur scanne ce code.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Configuration</h2>
+      <div class="row" style="margin-bottom:10px;align-items:center"><span style="font-size:13px;color:#b9b5cc">Visuel</span><select id="figSel" style="flex:1"></select></div>
+      <div class="seg" id="nSeg"></div>
+      <div id="crows" style="margin-top:8px"></div>
+      <div class="hint">c = vibration courte, l = vibration longue.</div>
+    </div>
+    <div class="card">
+      <h2>Aperçu en direct</h2>
+      <div class="live">
+        <div id="thumb"></div>
+        <div class="info"><div id="lastAct">En attente du spectateur…</div><div id="chgBox"></div><ul id="hist"></ul></div>
+      </div>
+      <div class="hint">Double-tap sur la miniature pour le plein écran.</div>
+    </div>
+  </main>
+</section>
+
+<!-- Camouflage -->
+<section id="camo" class="hidden">
+  <div class="top"><span id="carrier">Orange</span><div id="bars"></div></div>
+  <div class="lock">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+  </div>
+  <div id="date" style="margin-top:6px;font-size:19px;font-weight:500;opacity:.9"></div>
+  <div class="clock" id="clock"></div>
+  <div class="sp"></div>
+  <div class="bot">
+    <div class="bb"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6h-4zM8 9h8v12H8z"/></svg></div>
+    <div class="bb" id="camIcon"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+  </div>
+  <div class="home"></div>
+</section>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" onerror="void 0"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" onerror="void 0"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" onerror="void 0"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="void 0"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDkpKqHl3JDB12TIRgEbCpBmKCoJwk52bI",
+  authDomain: "color-match-35ee3.firebaseapp.com",
+  projectId: "color-match-35ee3",
+  storageBucket: "color-match-35ee3.firebasestorage.app",
+  messagingSenderId: "577653469311",
+  appId: "1:577653469311:web:ab6ec82129d583d4920f4a",
+  measurementId: "G-3LNX3XF495"
+};
+
+/* ---------- Utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const ls = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const newRoomId = () => Array.from({length:5}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
+const hhmmss = ts => new Date(ts).toLocaleTimeString("fr-FR");
+
+/* ---------- Rôle & salle ---------- */
+const P = new URLSearchParams(location.search);
+const role = (P.get("s") || P.get("role") === "spectator") ? "spectator" : "magician";
+let room = (P.get("s") || P.get("room") || (role === "magician" ? ls.get("cm_room") : "") || "").toUpperCase();
+if (!room) room = role === "magician" ? newRoomId() : "DEMO";
+if (role === "magician") ls.set("cm_room", room);
+
+/* ---------- Figures SVG (viewBox 200x300, zones data-z) ---------- */
+const S = 'stroke="#222" stroke-width="3" stroke-linejoin="round"';
+const FIGS = {
+  lego: { name: "LEGO", zones: ["Casquette","T-shirt","Pantalon","Chaussettes","Chaussures"], draw: a => `<g ${S}>
+    <rect x="70" y="60" width="60" height="50" rx="12" fill="#f5c518"/>
+    <path d="M60 62Q100 12 140 62zM125 54h46v12h-46z" ${a(0)}/>
+    <rect x="38" y="118" width="22" height="56" rx="8" ${a(1)}/><rect x="140" y="118" width="22" height="56" rx="8" ${a(1)}/>
+    <rect x="55" y="112" width="90" height="74" rx="8" ${a(1)}/>
+    <circle cx="49" cy="184" r="13" fill="#f5c518"/><circle cx="151" cy="184" r="13" fill="#f5c518"/>
+    <rect x="58" y="186" width="84" height="56" rx="6" ${a(2)}/><path d="M100 188v54" fill="none"/>
+    <rect x="62" y="242" width="32" height="22" ${a(3)}/><rect x="106" y="242" width="32" height="22" ${a(3)}/>
+    <rect x="54" y="264" width="44" height="22" rx="7" ${a(4)}/><rect x="102" y="264" width="44" height="22" rx="7" ${a(4)}/>
+    <circle cx="86" cy="86" r="3" fill="#222"/><circle cx="114" cy="86" r="3" fill="#222"/><path d="M88 99q12 8 24 0" fill="none"/></g>` },
+  mario: { name: "Mario", zones: ["Casquette","Moustache","Salopette","Gants","Chaussures"], draw: a => `<g ${S}>
+    <circle cx="100" cy="88" r="32" fill="#f2c9a0"/><circle cx="68" cy="92" r="7" fill="#f2c9a0"/><circle cx="132" cy="92" r="7" fill="#f2c9a0"/>
+    <path d="M62 66Q100 8 138 66z" ${a(0)}/><rect x="54" y="62" width="92" height="12" rx="6" ${a(0)}/>
+    <circle cx="100" cy="46" r="11" fill="#fff"/><text x="100" y="52" font-size="16" font-weight="800" text-anchor="middle" fill="#222" stroke="none">M</text>
+    <circle cx="90" cy="84" r="3" fill="#222"/><circle cx="110" cy="84" r="3" fill="#222"/><circle cx="100" cy="94" r="6" fill="#e7a98a"/>
+    <path d="M68 104Q100 88 132 104Q116 118 100 108Q84 118 68 104z" ${a(1)}/>
+    <rect x="42" y="124" width="24" height="46" rx="10" fill="#d9d9d9"/><rect x="134" y="124" width="24" height="46" rx="10" fill="#d9d9d9"/>
+    <rect x="64" y="122" width="72" height="14" fill="#d9d9d9"/>
+    <path d="M70 124h14v30h32v-30h14v40h-60zM66 160h68v40h-68z" ${a(2)}/><rect x="66" y="198" width="30" height="62" ${a(2)}/><rect x="104" y="198" width="30" height="62" ${a(2)}/>
+    <circle cx="52" cy="184" r="15" ${a(3)}/><circle cx="148" cy="184" r="15" ${a(3)}/>
+    <ellipse cx="78" cy="272" rx="25" ry="13" ${a(4)}/><ellipse cx="122" cy="272" rx="25" ry="13" ${a(4)}/></g>` },
+  minion: { name: "Minion", zones: ["Lunettes","Salopette","Poche","Chaussures"], draw: a => `<g ${S}>
+    <rect x="58" y="30" width="84" height="190" rx="42" fill="#f7d02c"/>
+    <ellipse cx="48" cy="150" rx="10" ry="24" fill="#f7d02c"/><ellipse cx="152" cy="150" rx="10" ry="24" fill="#f7d02c"/>
+    <rect x="58" y="78" width="84" height="12" fill="#555"/>
+    <circle cx="82" cy="84" r="19" ${a(0)}/><circle cx="118" cy="84" r="19" ${a(0)}/>
+    <circle cx="82" cy="84" r="6" fill="#4a3322"/><circle cx="118" cy="84" r="6" fill="#4a3322"/>
+    <path d="M86 122q14 10 28 0" fill="none"/>
+    <path d="M58 148h84v44q0 28-42 28t-42-28z" ${a(1)}/><path d="M70 148l-4-30M130 148l4-30" fill="none"/>
+    <rect x="86" y="168" width="28" height="22" rx="6" ${a(2)}/>
+    <ellipse cx="82" cy="244" rx="22" ry="11" ${a(3)}/><ellipse cx="118" cy="244" rx="22" ry="11" ${a(3)}/></g>` },
+  mickey: { name: "Mickey", zones: ["Oreilles","Short","Boutons","Gants","Chaussures"], draw: a => `<g ${S}>
+    <circle cx="60" cy="44" r="28" ${a(0)}/><circle cx="140" cy="44" r="28" ${a(0)}/>
+    <circle cx="100" cy="92" r="42" fill="#f2c9a0"/><ellipse cx="100" cy="106" rx="28" ry="22" fill="#fbe3c8" stroke="none"/>
+    <circle cx="86" cy="84" r="5" fill="#222"/><circle cx="114" cy="84" r="5" fill="#222"/><ellipse cx="100" cy="98" rx="8" ry="6" fill="#222"/>
+    <path d="M86 112q14 10 28 0" fill="none"/>
+    <rect x="70" y="204" width="10" height="46" fill="#222"/><rect x="120" y="204" width="10" height="46" fill="#222"/>
+    <rect x="42" y="136" width="14" height="36" rx="7" fill="#222"/><rect x="144" y="136" width="14" height="36" rx="7" fill="#222"/>
+    <rect x="68" y="132" width="64" height="30" rx="8" fill="#222"/>
+    <path d="M62 152h76l6 56H56z" ${a(1)}/>
+    <circle cx="82" cy="174" r="7" ${a(2)}/><circle cx="118" cy="174" r="7" ${a(2)}/>
+    <circle cx="50" cy="182" r="17" ${a(3)}/><circle cx="150" cy="182" r="17" ${a(3)}/>
+    <ellipse cx="72" cy="268" rx="26" ry="14" ${a(4)}/><ellipse cx="128" cy="268" rx="26" ry="14" ${a(4)}/></g>` },
+  bonhomme: { name: "Bonhomme", zones: ["Chapeau","Tête","T-shirt","Pantalon","Chaussures"], draw: a => `<g ${S}>
+    <rect x="76" y="14" width="48" height="38" rx="4" ${a(0)}/><rect x="58" y="50" width="84" height="10" rx="5" ${a(0)}/>
+    <circle cx="100" cy="92" r="32" ${a(1)}/><circle cx="88" cy="88" r="3" fill="#222"/><circle cx="112" cy="88" r="3" fill="#222"/><path d="M88 104q12 9 24 0" fill="none"/>
+    <rect x="40" y="128" width="26" height="54" rx="12" ${a(2)}/><rect x="134" y="128" width="26" height="54" rx="12" ${a(2)}/>
+    <rect x="62" y="124" width="76" height="72" rx="8" ${a(2)}/>
+    <rect x="66" y="196" width="32" height="62" ${a(3)}/><rect x="102" y="196" width="32" height="62" ${a(3)}/>
+    <rect x="58" y="258" width="42" height="22" rx="8" ${a(4)}/><rect x="100" y="258" width="42" height="22" rx="8" ${a(4)}/></g>` },
+  formes: { name: "5 Formes", zones: ["Cercle","Carré","Triangle","Étoile","Losange"], draw: a => `<g ${S}>
+    <circle cx="56" cy="58" r="38" ${a(0)}/><rect x="112" y="22" width="72" height="72" rx="4" ${a(1)}/>
+    <polygon points="56,128 18,210 94,210" ${a(2)}/>
+    <polygon points="145,125 155,151.2 183,152.6 161.2,170.3 168.5,197.4 145,182 121.5,197.4 128.8,170.3 107,152.6 135,151.2" ${a(3)}/>
+    <polygon points="100,230 150,265 100,296 50,265" ${a(4)}/></g>` }
+};
+
+/* ---------- État ---------- */
+const DEF = { n: 5, fig: "lego",
+  colors: ["#e53935","#1e88e5","#43a047","#fdd835","#fb8c00","#8e24aa"],
+  vib: ["c","cc","ccc","l","ll","lc"] };
+const VIB_OPTS = { c:"1 courte", cc:"2 courtes", ccc:"3 courtes", l:"1 longue", ll:"2 longues", lc:"1 longue + 1 courte", cl:"1 courte + 1 longue", lll:"3 longues" };
+let cfg = Object.assign({}, DEF);
+try { Object.assign(cfg, JSON.parse(ls.get("cm_cfg_" + room) || "{}")); } catch(e){}
+let zones = {}, last = null, seen = null, sel = 0, log = [], primed = false;
+
+function figSVG(zs, colors){
+  const f = FIGS[cfg.fig] || FIGS.lego;
+  const a = i => `data-z="${i}" class="z" fill="${zs[i] !== undefined ? colors[zs[i]] || "#fff" : "#fff"}"`;
+  return `<svg class="fig" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">${f.draw(a)}</svg>`;
+}
+
+/* ---------- Transport : Firebase + repli local ---------- */
+let db = null, docRef = null, bc = null, cache = {};
+function setStatus(on){
+  const s = $("#status"); if (!s) return;
+  s.classList.toggle("on", on); s.querySelector("b").textContent = on ? "En ligne" : "Mode local";
+}
+function send(patch){
+  Object.assign(cache, patch);
+  try { if (docRef) docRef.set(patch, { merge: true }).catch(() => setStatus(false)); } catch(e){}
+  try { bc && bc.postMessage(patch); } catch(e){}
+  ls.set("cm_msg_" + room, JSON.stringify(Object.assign({ _n: uid() }, patch)));
+}
+function recv(d, fromFB){
+  if (!d) return;
+  if (d.cfgJson && role === "spectator") {
+    try { cfg = Object.assign({}, DEF, JSON.parse(d.cfgJson)); ls.set("cm_cfg_" + room, d.cfgJson); } catch(e){}
+    if (sel >= cfg.n) sel = 0;
+    renderSpec();
+  }
+  if (d.zonesJson !== undefined) {
+    try { zones = JSON.parse(d.zonesJson) || {}; } catch(e){ zones = {}; }
+    role === "spectator" ? renderSpecFig() : renderMag();
+  }
+  const l = d.last;
+  if (l && l.id !== seen) {
+    seen = l.id;
+    if (fromFB && !primed) { primed = true; return; }
+    if (role === "magician") onAction(l);
+  }
+  if (fromFB) primed = true;
+}
+function initTransport(){
+  try { bc = new BroadcastChannel("cm_" + room); bc.onmessage = e => recv(e.data); } catch(e){}
+  window.addEventListener("storage", e => {
+    if (e.key === "cm_msg_" + room && e.newValue) { try { recv(JSON.parse(e.newValue)); } catch(_){} }
+  });
+  try {
+    if (!window.firebase || location.protocol === "blob:" || location.protocol === "file:") throw new Error("local");
+    firebase.initializeApp(firebaseConfig);
+    firebase.auth().signInAnonymously().then(() => {
+      db = firebase.firestore();
+      docRef = db.collection("colormatch_rooms").doc(room);
+      docRef.onSnapshot(s => {
+        if (s.metadata.hasPendingWrites) return;
+        setStatus(true);
+        recv(s.exists ? s.data() : {}, true);
+        if (role === "magician" && !s.exists) publishCfg();
+      }, () => setStatus(false));
+      if (role === "magician") publishCfg();
+    }).catch(() => setStatus(false));
+  } catch(e){ setStatus(false); }
+}
+function publishCfg(){
+  const j = JSON.stringify(cfg); ls.set("cm_cfg_" + room, j); send({ cfgJson: j });
+}
+
+/* ---------- Vibrations ---------- */
+let unlocked = false;
+function unlock(){ if (unlocked) return; unlocked = true; try { navigator.vibrate && navigator.vibrate(0); } catch(e){} }
+["touchstart","pointerdown","click"].forEach(ev => document.addEventListener(ev, unlock, { once: false, passive: true }));
+function toPattern(code){
+  const p = [];
+  [...code].forEach((ch, i) => { if (i) p.push(150); p.push(ch === "l" ? 450 : 90); });
+  return p;
+}
+function vibrate(code){
+  const pattern = toPattern(code || "c");
+  try { if (navigator.vibrate) { navigator.vibrate(0); navigator.vibrate(pattern); } } catch(e){}
+  try { window.webkit.messageHandlers.hapticBridge.postMessage({ code, pattern }); } catch(e){}
+  document.body.classList.remove("shake"); void document.body.offsetWidth;
+  document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 450);
+}
+
+/* ---------- Spectateur ---------- */
+function renderSpecFig(){ $("#specFig").innerHTML = figSVG(zones, cfg.colors); }
+function renderSpec(){
+  renderSpecFig();
+  $("#palette").innerHTML = cfg.colors.slice(0, cfg.n).map((c, i) =>
+    `<button class="sw${i === sel ? " on" : ""}" data-i="${i}" style="background:${c}" aria-label="Couleur ${i + 1}"></button>`).join("");
+}
+function initSpectator(){
+  $("#spec").classList.remove("hidden");
+  renderSpec();
+  $("#palette").addEventListener("click", e => {
+    const b = e.target.closest(".sw"); if (!b) return; sel = +b.dataset.i; renderSpec();
+  });
+  $("#specFig").addEventListener("click", e => {
+    const z = e.target.closest("[data-z]"); if (!z) return;
+    const i = +z.dataset.z, prev = zones[i];
+    if (prev === sel) return;
+    zones[i] = sel; renderSpecFig();
+    const l = { id: uid(), z: i, c: sel, changed: prev !== undefined, ts: Date.now() };
+    seen = l.id; send({ zonesJson: JSON.stringify(zones), last: l });
+  });
+  $("#erase").addEventListener("click", () => {
+    zones = {}; renderSpecFig();
+    const l = { id: uid(), clear: true, ts: Date.now() }; seen = l.id;
+    send({ zonesJson: "{}", last: l });
+  });
+}
+
+/* ---------- Magicien ---------- */
+function specUrl(){ return location.origin.replace("null", "") + location.pathname + "?s=" + room; }
+function renderShare(){
+  const u = specUrl(); $("#specUrl").textContent = u; $("#roomId").textContent = room;
+  const q = $("#qr"); q.innerHTML = "";
+  try { new QRCode(q, { text: u, width: 140, height: 140, correctLevel: QRCode.CorrectLevel.M }); }
+  catch(e){ q.textContent = u; }
+}
+function renderConfig(){
+  $("#nSeg").innerHTML = [2,3,4,5,6].map(n => `<button data-n="${n}" class="${n === cfg.n ? "on" : ""}">${n}</button>`).join("");
+  $("#crows").innerHTML = cfg.colors.slice(0, cfg.n).map((c, i) => `<div class="crow"><b>${i + 1}</b>
+    <label class="rb"><input type="color" data-c="${i}" value="${c}"></label>
+    <select data-v="${i}">${Object.entries(VIB_OPTS).map(([k, v]) => `<option value="${k}"${cfg.vib[i] === k ? " selected" : ""}>${v}</option>`).join("")}</select>
+    <button class="hb" data-t="${i}">Tester</button></div>`).join("");
+}
+function renderMag(){
+  $("#thumb").innerHTML = figSVG(zones, cfg.colors);
+  $("#hist").innerHTML = log.slice(-30).reverse().map(h =>
+    `<li><span class="d" style="background:${h.col || "transparent"}"></span>${h.t} · ${h.txt}${h.chg ? " · changement" : ""}</li>`).join("");
+  renderBars();
+}
+function onAction(l){
+  if (l.clear) {
+    log.push({ t: hhmmss(l.ts), txt: "Dessin effacé" });
+    $("#lastAct").textContent = "Le spectateur a effacé son dessin."; $("#chgBox").innerHTML = "";
+    last = null; renderMag(); return;
+  }
+  const zn = (FIGS[cfg.fig] || FIGS.lego).zones[l.z] || "Zone " + (l.z + 1);
+  last = l;
+  log.push({ t: hhmmss(l.ts), txt: `${zn} : couleur ${l.c + 1}`, col: cfg.colors[l.c], chg: l.changed });
+  $("#lastAct").textContent = `${zn} → couleur ${l.c + 1}`;
+  $("#chgBox").innerHTML = l.changed ? '<span class="chg">Changement !</span>' : "";
+  vibrate(cfg.vib[l.c]);
+  renderMag();
+}
+function renderBars(){
+  const b = $("#bars"); if (!b) return;
+  b.innerHTML = Array.from({ length: cfg.n }, (_, i) => {
+    const c = zones[i] !== undefined ? cfg.colors[zones[i]] : "";
+    return `<i class="${last && last.z === i ? "last" : ""}" style="height:${10 + i * 3}px${c ? ";background:" + c : ""}"></i>`;
+  }).join("");
+}
+function tickClock(){
+  const d = new Date();
+  $("#clock").textContent = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const s = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  $("#date").textContent = s.charAt(0).toUpperCase() + s.slice(1);
+}
+let camoTimer = null, lastCam = 0;
+function camo(on){
+  $("#camo").classList.toggle("hidden", !on);
+  document.body.classList.toggle("noscroll", on);
+  clearInterval(camoTimer);
+  if (on) { tickClock(); camoTimer = setInterval(tickClock, 1000); renderBars(); }
+}
+function resetAll(){
+  zones = {}; last = null; log = [];
+  $("#lastAct").textContent = "En attente du spectateur…"; $("#chgBox").innerHTML = "";
+  const l = { id: uid(), clear: true, ts: Date.now() }; seen = l.id;
+  send({ zonesJson: "{}", last: l }); renderMag();
+}
+function initMagician(){
+  $("#mag").classList.remove("hidden");
+  renderShare(); renderConfig();
+  $("#figSel").innerHTML = Object.entries(FIGS).map(([k, f]) => `<option value="${k}"${k === cfg.fig ? " selected" : ""}>${f.name}</option>`).join("");
+  $("#figSel").onchange = e => { cfg.fig = e.target.value; zones = {}; publishCfg(); send({ zonesJson: "{}" }); renderMag(); };
+  $("#nSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; cfg.n = +b.dataset.n; publishCfg(); renderConfig(); renderMag(); };
+  $("#crows").addEventListener("input", e => { if (e.target.dataset.c !== undefined) { cfg.colors[+e.target.dataset.c] = e.target.value; publishCfg(); renderMag(); } });
+  $("#crows").addEventListener("change", e => { if (e.target.dataset.v !== undefined) { cfg.vib[+e.target.dataset.v] = e.target.value; publishCfg(); } });
+  $("#crows").addEventListener("click", e => { const t = e.target.closest("[data-t]"); if (t) vibrate(cfg.vib[+t.dataset.t]); });
+  $("#copyBtn").onclick = async () => {
+    try { await navigator.clipboard.writeText(specUrl()); } catch(e){ prompt("Copiez le lien :", specUrl()); return; }
+    $("#copyBtn").textContent = "Copié"; setTimeout(() => $("#copyBtn").textContent = "Copier", 1500);
+  };
+  $("#newRoom").onclick = () => {
+    if (!confirm("Créer une nouvelle salle ? Le lien et le QR code actuels ne fonctionneront plus.")) return;
+    ls.set("cm_room", newRoomId()); location.href = location.pathname;
+  };
+  $("#resetBtn").onclick = () => confirm("Réinitialiser le dessin et l'historique ?") && resetAll();
+  $("#camoBtn").onclick = () => camo(true);
+  $("#camIcon").addEventListener("click", () => { const n = Date.now(); if (n - lastCam < 400) camo(false); lastCam = n; });
+  const th = $("#thumb"); let lt = 0;
+  th.addEventListener("click", () => {
+    const n = Date.now();
+    if (n - lt < 350) {
+      const full = th.classList.toggle("full");
+      try { if (full) (th.requestFullscreen || th.webkitRequestFullscreen || (() => {})).call(th); else if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
+    }
+    lt = n;
+  });
+  renderMag();
+}
+
+/* ---------- PWA ---------- */
+function initPWA(){
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 180; const x = c.getContext("2d");
+    x.fillStyle = "#fbf9f4"; x.fillRect(0, 0, 180, 180);
+    ["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#8e24aa"].forEach((col, i) => {
+      x.fillStyle = col; x.beginPath(); x.arc(30 + (i % 3) * 60, 60 + Math.floor(i / 3) * 60, 24, 0, 7); x.fill();
+    });
+    $("#touchIcon").href = c.toDataURL("image/png");
+    const m = { name: "Color day", short_name: "Color day", display: "standalone", background_color: "#fbf9f4", theme_color: "#fbf9f4",
+      start_url: location.href, scope: location.origin + location.pathname.replace(/[^/]*$/, ""),
+      icons: [{ src: c.toDataURL("image/png"), sizes: "180x180", type: "image/png" }] };
+    $("#manifestLink").href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/manifest+json" }));
+  } catch(e){}
+}
+
+/* ---------- Démarrage ---------- */
+initPWA();
+role === "spectator" ? initSpectator() : initMagician();
+initTransport();
+</script>
+</body>
+</html>
