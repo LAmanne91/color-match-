@@ -84,7 +84,10 @@
   <div id="spectatorView" class="hidden w-full min-h-[100dvh] flex flex-col justify-between px-4 py-3 safe-top safe-bottom">
     <header class="w-full max-w-md mx-auto flex items-center justify-between">
       <div>
-        <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Atelier Figurine</h1>
+        <div class="flex items-center gap-2">
+          <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Atelier Figurine</h1>
+          <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-mono font-semibold">v2.1</span>
+        </div>
         <p class="text-xs text-slate-500">Choisis une couleur puis touche le personnage</p>
       </div>
       <button id="btnSpecReset" class="px-3 py-2 rounded-xl bg-white shadow-sm border border-slate-200 text-xs font-semibold text-slate-700 active:scale-95">
@@ -169,6 +172,7 @@
     <header class="flex items-center justify-between mb-3">
       <div class="flex items-center gap-2">
         <span class="text-base font-bold tracking-tight text-white">Color Match</span>
+        <span class="px-1.5 py-0.5 rounded-md bg-white/10 text-zinc-300 text-[10px] font-mono font-semibold">v2.1</span>
         <span id="connBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[10px] font-semibold">
           <span id="connDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           <span id="connText">Connexion…</span>
@@ -507,6 +511,12 @@
     function formatTime(ts) {
       return new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
+    function genRoom() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
 
     // Détection du rôle & de la salle via l'URL (?s=XXXX)
     const params = new URLSearchParams(window.location.search || '');
@@ -523,7 +533,6 @@
     }
 
     const STORAGE_KEY = 'cm_state_' + ROOM_ID;
-    let state = { activeColor: 'rouge', zones: {}, history: [] };
     let db = null;
     let channel = null;
 
@@ -602,20 +611,6 @@
       }
       if (db) {
         db.collection('colormatch_rooms').doc(ROOM_ID).set(payload).catch(() => {});
-      }
-    }
-
-    function saveAndBroadcast() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      if (channel) {
-        try { channel.postMessage({ zones: state.zones, history: state.history }); } catch (e) {}
-      }
-      if (db) {
-        db.collection('colormatch_rooms').doc(ROOM_ID).set({
-          zones: state.zones,
-          history: state.history,
-          updatedAt: Date.now()
-        }).catch(() => {});
       }
     }
 
@@ -970,6 +965,8 @@
           document.body.style.overflow = '';
         }
         lastTap = now;
+      };
+
       renderAllVisuals();
       renderConfigUI();
       renderMagician();
