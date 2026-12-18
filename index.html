@@ -5,7 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Atelier Figurine</title>
+  <title>Color day — Jeu de coloriage en ligne gratuit</title>
+  <meta name="description" content="Color day est un jeu de coloriage simple et gratuit en ligne : choisissez vos couleurs et coloriez votre personnage préféré directement depuis votre téléphone." />
+  <meta name="keywords" content="colorday, color day, coloriage en ligne, jeu coloriage, dessin téléphone, atelier coloriage" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="Color day — Coloriage en ligne" />
+  <meta property="og:description" content="Coloriez facilement vos personnages préférés sur Color day." />
+  <meta property="og:type" content="website" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Color day",
+      "alternateName": "colorday",
+      "description": "Application web gratuite de coloriage sur mobile et ordinateur.",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "All"
+    }
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -309,18 +326,22 @@
        OVERLAY : CAMOUFLAGE PLEIN ÉCRAN (Faux écran de verrouillage iPhone)
        ====================================================================== -->
   <div id="camouflageOverlay" class="hidden fixed inset-0 w-screen h-[100dvh] z-[9999] lockscreen-bg flex flex-col items-center justify-between px-6 py-8 text-center select-none">
-    <!-- Fausse barre de statut iOS (seule la 4e barre change de couleur) -->
+    <!-- Fausse barre de statut iOS : 5 ou 6 barres réseau correspondant aux couleurs -->
     <div class="w-full flex items-center justify-between text-xs text-zinc-200 px-2 safe-top">
       <span class="font-semibold">Orange F</span>
       <div class="flex items-center gap-2">
-        <svg id="stealthSignalBars" class="w-4 h-4 text-zinc-200" fill="currentColor" viewBox="0 0 24 24">
-          <rect x="2" y="15" width="3.5" height="6" rx="1"/>
-          <rect x="7.5" y="11" width="3.5" height="10" rx="1"/>
-          <rect x="13" y="7" width="3.5" height="14" rx="1"/>
-          <rect id="stealthSignalBar4" x="18.5" y="3" width="3.5" height="18" rx="1" fill="#e4e4e7" style="transition: fill 0.3s ease, filter 0.3s ease;" />
+        <svg id="stealthSignalBars" class="w-7 h-4 text-zinc-200" fill="currentColor" viewBox="0 0 36 24">
+          <!-- Généré dynamiquement selon le nombre de couleurs (5 ou 6 barres) -->
         </svg>
         <span class="text-[11px] font-semibold text-zinc-200">84%</span>
       </div>
+    </div>
+
+    <!-- Heure et Date iOS (aucune info de couleur sous l'heure) -->
+    <div class="mb-auto mt-14">
+      <div id="lockDate" class="text-base font-medium text-zinc-200/90 mb-1">Vendredi 18 décembre</div>
+      <div id="lockTime" class="text-7xl sm:text-8xl font-light tracking-tight text-white leading-none">21:42</div>
+    </div>
     </div>
 
     <!-- Heure et Date iOS -->
@@ -692,9 +713,11 @@
     function triggerVibrate(c, isChange) {
       if (!c) return;
       const preset = VIBRATION_PRESETS[c.vibPreset] || VIBRATION_PRESETS['1_short'];
+      const pattern = isChange ? [80, 50, 80, 50, 180] : preset.pattern;
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         try {
-          navigator.vibrate(isChange ? [80, 50, 80, 50, 180] : preset.pattern);
+          navigator.vibrate(0);
+          navigator.vibrate(pattern);
         } catch (e) {}
       }
       const panel = document.getElementById('livePanel');
@@ -705,14 +728,12 @@
       }
     }
 
-    // =========================================================================
-    // 4. INITIALISATION VUE SPECTATEUR
-    // =========================================================================
-    function bindSpecZoneClicks() {
-      document.querySelectorAll('#specLegoSvg .lego-zone').forEach(el => {
-        el.onclick = () => {
-          const zone = el.getAttribute('data-zone');
-          const c = getColor(state.activeColor) || getActiveColors()[0];
+    // Débloquer l'API vibration dès la première interaction sur la page
+    window.addEventListener('pointerdown', () => {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        try { navigator.vibrate(1); } catch (e) {}
+      }
+    }, { once: true });
           if (!c) return;
           const prev = state.zones[zone] || null;
           const isChange = prev !== null && prev !== c.id;
@@ -766,25 +787,37 @@
 
       document.getElementById('btnSpecReset').onclick = () => {
         state.zones = {};
-        state.history = [];
-        applyZones();
-        const specStatus = document.getElementById('specStatus');
-        if (specStatus) specStatus.textContent = 'Effacé';
-        saveAndBroadcast();
-      };
-    }
+    function renderStealthSignalBars() {
+      const svg = document.getElementById('stealthSignalBars');
+      if (!svg) return;
+      const count = Math.max(5, Math.min(6, state.colorCount));
+      const activeList = getActiveColors();
+      const chosenIds = new Set(state.history.map(h => h.colorId));
+      const last = state.history.length > 0 ? state.history[state.history.length - 1] : null;
+      const lastColorId = last ? last.colorId : null;
 
-    // =========================================================================
-    // 5. INITIALISATION VUE MAGICIEN
-    // =========================================================================
-    let lastHistoryLen = 0;
+      let barsHtml = '';
+      const gap = 5.5;
+      const width = 3.8;
+      for (let i = 0; i < count; i++) {
+        const col = activeList[i];
+        const height = 5 + i * (15 / Math.max(1, count - 1));
+        const y = 21 - height;
+        const x = 1.5 + i * gap;
+        const isChosen = col && chosenIds.has(col.id);
+        const isLast = col && col.id === lastColorId;
+        const fill = isChosen ? col.hex : 'rgba(228,228,231,0.32)';
+        const stroke = isLast ? 'stroke="rgba(255,255,255,0.9)" stroke-width="0.9"' : '';
+        barsHtml += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${width}" height="${height.toFixed(1)}" rx="1" fill="${fill}" ${stroke} style="transition: fill 0.25s ease;" />`;
+      }
+      svg.setAttribute('viewBox', `0 0 ${(count * gap + 4).toFixed(1)} 24`);
+      svg.innerHTML = barsHtml;
+    }
 
     function renderMagician() {
       document.getElementById('historyCount').textContent = String(state.history.length);
       const list = document.getElementById('historyList');
-      const bar4 = document.getElementById('stealthSignalBar4');
-      const dot = document.getElementById('stealthDot');
-      const code = document.getElementById('stealthCode');
+      renderStealthSignalBars();
 
       if (state.history.length === 0) {
         document.getElementById('latestSwatch').style.backgroundColor = '#18181b';
@@ -793,9 +826,6 @@
         document.getElementById('latestSub').textContent = 'Aucune action reçue';
         document.getElementById('changeBadge').classList.add('hidden');
         list.innerHTML = '<div class="text-xs text-zinc-500 italic text-center py-6 border border-dashed border-white/10 rounded-xl">Les actions du spectateur s\'afficheront ici…</div>';
-        if (bar4) { bar4.setAttribute('fill', '#e4e4e7'); bar4.style.filter = 'none'; }
-        if (dot) dot.style.backgroundColor = '#3f3f46';
-        if (code) code.textContent = '';
         lastHistoryLen = 0;
         return;
       }
@@ -810,15 +840,6 @@
         document.getElementById('latestLabel').textContent = c.name + ' — ' + last.zone;
         document.getElementById('latestSub').textContent = formatTime(last.timestamp);
         document.getElementById('changeBadge').classList.toggle('hidden', !last.isChange);
-
-        // SEULE la 4e barre de réseau change de couleur en camouflage
-        if (bar4) {
-          bar4.setAttribute('fill', c.hex);
-          bar4.style.filter = c.hex.toLowerCase() === '#18181b' || c.hex.toLowerCase() === '#000000'
-            ? 'drop-shadow(0 0 2px rgba(255,255,255,0.9))' : 'none';
-        }
-        if (dot) dot.style.backgroundColor = c.hex;
-        if (code) code.textContent = c.code;
 
         if (state.history.length > lastHistoryLen) {
           triggerVibrate(c, last.isChange);
