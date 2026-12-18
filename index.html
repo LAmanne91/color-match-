@@ -342,17 +342,6 @@
       <div id="lockDate" class="text-base font-medium text-zinc-200/90 mb-1">Vendredi 18 décembre</div>
       <div id="lockTime" class="text-7xl sm:text-8xl font-light tracking-tight text-white leading-none">21:42</div>
     </div>
-    </div>
-
-    <!-- Heure et Date iOS -->
-    <div class="mb-auto mt-14">
-      <div id="lockDate" class="text-base font-medium text-zinc-200/90 mb-1">Vendredi 18 décembre</div>
-      <div id="lockTime" class="text-7xl sm:text-8xl font-light tracking-tight text-white leading-none">21:42</div>
-      <div class="mt-5 flex items-center justify-center gap-2">
-        <span id="stealthDot" class="w-2.5 h-2.5 rounded-full bg-zinc-700/70 transition-colors duration-300"></span>
-        <span id="stealthCode" class="text-[11px] font-mono text-zinc-500"></span>
-      </div>
-    </div>
 
     <!-- Icônes bas de l'écran (double-tap sur la caméra pour sortir) -->
     <div class="w-full flex items-center justify-between px-6 safe-bottom">
@@ -734,6 +723,14 @@
         try { navigator.vibrate(1); } catch (e) {}
       }
     }, { once: true });
+
+    let lastHistoryLen = 0;
+
+    function bindSpecZoneClicks() {
+      document.querySelectorAll('#specLegoSvg .lego-zone').forEach(el => {
+        el.onclick = () => {
+          const zone = el.getAttribute('data-zone');
+          const c = getColor(state.activeColor);
           if (!c) return;
           const prev = state.zones[zone] || null;
           const isChange = prev !== null && prev !== c.id;
@@ -787,6 +784,12 @@
 
       document.getElementById('btnSpecReset').onclick = () => {
         state.zones = {};
+        state.history = [];
+        applyZones();
+        saveAndBroadcast();
+      };
+    }
+
     function renderStealthSignalBars() {
       const svg = document.getElementById('stealthSignalBars');
       if (!svg) return;
