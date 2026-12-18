@@ -85,8 +85,8 @@
       touch-action: none;
       overscroll-behavior: none;
     }
-    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
-    .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    .safe-top { padding-top: max(1rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body class="magician-bg antialiased">
@@ -555,11 +555,14 @@
        OVERLAY : CAMOUFLAGE PLEIN ÉCRAN (Faux écran de verrouillage iPhone)
        ====================================================================== -->
   <div id="camouflageOverlay" class="hidden fixed inset-0 w-screen h-[100dvh] z-[9999] lockscreen-bg flex flex-col items-center justify-between px-6 py-8 text-center select-none">
-    <div class="w-full flex items-center justify-between text-xs text-zinc-200 px-2 safe-top">
-      <span class="font-semibold">Orange F</span>
-      <div class="flex items-center gap-2">
-        <svg id="stealthSignalBars" class="w-7 h-4 text-zinc-200" fill="currentColor" viewBox="0 0 36 24"></svg>
-        <span class="text-[11px] font-semibold text-zinc-200">84%</span>
+    <!-- Bandeau supérieur d'aération pour dégager l'encoche / Dynamic Island -->
+    <div class="w-full rounded-2xl bg-black/45 border border-white/10 backdrop-blur-md px-3.5 py-2.5 safe-top">
+      <div class="w-full flex items-center justify-between text-xs text-zinc-200">
+        <span class="font-semibold">Orange F</span>
+        <div class="flex items-center gap-2">
+          <svg id="stealthSignalBars" class="w-7 h-4 text-zinc-200" fill="currentColor" viewBox="0 0 36 24"></svg>
+          <span class="text-[11px] font-semibold text-zinc-200">84%</span>
+        </div>
       </div>
     </div>
 
@@ -568,7 +571,7 @@
       <div id="lockTime" class="text-7xl sm:text-8xl font-light tracking-tight text-white leading-none">21:42</div>
     </div>
 
-    <div class="w-full flex items-center justify-between px-6 safe-bottom">
+    <div class="w-full flex items-center justify-between px-6 pb-1">
       <div class="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white/80">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
@@ -1642,6 +1645,8 @@
       }
 
       updateLinkUI();
+      updateClock();
+      setInterval(updateClock, 15000);
 
       const btnVoiceOff = document.getElementById('btnVoiceOff');
       const btnVoiceOn = document.getElementById('btnVoiceOn');
@@ -1724,6 +1729,7 @@
 
       const overlay = document.getElementById('camouflageOverlay');
       document.getElementById('btnCamouflage').onclick = async () => {
+        updateClock();
         renderStealthSignalBars();
         overlay.classList.remove('hidden');
         overlay.classList.add('lockscreen-locked');
@@ -1737,6 +1743,7 @@
 
       let lastUnlockTap = 0;
       const unlockBtn = document.getElementById('btnUnlockCamo');
+      const lockClockBox = document.getElementById('lockClockBox');
       const handleUnlockTap = async (ev) => {
         if (ev && ev.cancelable) ev.preventDefault();
         const now = Date.now();
@@ -1758,6 +1765,10 @@
       };
       unlockBtn.addEventListener('touchend', handleUnlockTap, { passive: false });
       unlockBtn.addEventListener('click', handleUnlockTap);
+      if (lockClockBox) {
+        lockClockBox.addEventListener('touchend', handleUnlockTap, { passive: false });
+        lockClockBox.addEventListener('click', handleUnlockTap);
+      }
 
       // Tutoriel défilant façon iPhone
       const tutOverlay = document.getElementById('tutorialOverlay');
@@ -1864,6 +1875,8 @@
     // =========================================================================
     // 4. CONFIGURATION PWA
     // =========================================================================
+    // 4. CONFIGURATION PWA (Logo original dessiné sur canvas)
+    // =========================================================================
     (function setupPWA() {
       try {
         const isSpec = ROLE === 'spectator';
@@ -1872,13 +1885,47 @@
         iconCanvas.height = 180;
         const ctx = iconCanvas.getContext('2d');
         if (ctx) {
-          ctx.fillStyle = isSpec ? '#2563eb' : '#09090b';
+          // Fond dégradé façon icône iOS
+          const bgGrad = ctx.createLinearGradient(0, 0, 180, 180);
+          if (isSpec) {
+            bgGrad.addColorStop(0, '#f8fafc');
+            bgGrad.addColorStop(1, '#dbeafe');
+          } else {
+            bgGrad.addColorStop(0, '#18181b');
+            bgGrad.addColorStop(1, '#09090b');
+          }
+          ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, 180, 180);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 72px Inter, -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(isSpec ? 'CD' : 'CM', 90, 94);
+
+          // Anneau arc-en-ciel original autour du centre
+          const colors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7'];
+          const cx = 90, cy = 92, r = 52;
+          colors.forEach((hex, idx) => {
+            const start = (idx * Math.PI * 2) / colors.length - Math.PI / 2;
+            const end = ((idx + 1) * Math.PI * 2) / colors.length - Math.PI / 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, start + 0.08, end - 0.08);
+            ctx.strokeStyle = hex;
+            ctx.lineWidth = 14;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          });
+
+          // Goutte / prisme central minimaliste
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 30);
+          ctx.bezierCurveTo(cx + 24, cy - 2, cx + 24, cy + 24, cx, cy + 26);
+          ctx.bezierCurveTo(cx - 24, cy + 24, cx - 24, cy - 2, cx, cy - 30);
+          ctx.closePath();
+          ctx.fillStyle = isSpec ? '#0f172a' : '#ffffff';
+          ctx.fill();
+
+          // Reflet sur la goutte
+          ctx.beginPath();
+          ctx.ellipse(cx - 7, cy + 6, 4.5, 9, -0.25, 0, Math.PI * 2);
+          ctx.fillStyle = isSpec ? 'rgba(255,255,255,0.45)' : 'rgba(24,24,27,0.22)';
+          ctx.fill();
+
           const iconDataUrl = iconCanvas.toDataURL('image/png');
           const appleIcon = document.getElementById('appleTouchIcon');
           if (appleIcon) appleIcon.href = iconDataUrl;
