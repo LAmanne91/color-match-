@@ -153,7 +153,7 @@
   <!-- VUE 1 : SPECTATEUR -->
   <div id="spectatorView" class="hidden w-full min-h-[calc(100dvh-var(--ios-status-h)-env(safe-area-inset-top))] flex flex-col justify-between px-4 py-3 safe-bottom">
     <header class="w-full max-w-md mx-auto flex items-center justify-between">
-      <h1 id="specTitle" class="text-xl font-extrabold tracking-tight text-slate-900">Color day</h1>
+      <h1 id="specTitle" class="text-xl font-extrabold tracking-tight text-slate-900 cursor-pointer" title="Double-tap pour Magicien">Color day</h1>
       <div class="flex items-center gap-2">
         <button id="btnSpecBackMagic" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold active:scale-95">
           Magicien
@@ -201,7 +201,6 @@
       </div>
     </header>
 
-    <!-- Lien court + QR Code + ID Utilisateur fixe -->
     <section class="ios-glass rounded-3xl p-4 mb-3">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-semibold text-zinc-300">Lien Spectateur (<span id="roomCodeDisplay" class="font-mono text-white">----</span>)</span>
@@ -238,7 +237,6 @@
       </div>
     </section>
 
-    <!-- Aperçu live + historique Magicien -->
     <section id="livePanel" class="ios-glass rounded-3xl p-4 mb-3">
       <div class="flex items-center justify-between mb-2.5">
         <span class="text-xs font-semibold text-zinc-200">Aperçu en direct</span>
@@ -271,7 +269,6 @@
       <div id="historyList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
     </section>
 
-    <!-- Configuration Magicien -->
     <section class="ios-glass rounded-3xl p-4 mb-3">
       <div class="flex items-center justify-between mb-3">
         <span class="text-xs font-semibold text-zinc-200">Configuration</span>
@@ -418,6 +415,8 @@
       ];
 
       const params = new URLSearchParams(location.search);
+      const isQrSpectator = params.get('view') === 'spectator';
+
       const state = {
         visual: 'lego',
         colorCount: 6,
@@ -425,7 +424,7 @@
         zones: {},
         history: [],
         voiceEnabled: false,
-        vibEnabled: true,
+        vibEnabled: !isQrSpectator,
         vibShort: 120,
         vibLong: 320,
         room: params.get('room') || localStorage.getItem('colorday_room') || Math.random().toString(36).slice(2, 6).toUpperCase(),
@@ -439,9 +438,15 @@
       const statusBar = document.getElementById('iphoneStatusBar');
       const spectatorView = document.getElementById('spectatorView');
       const magicianView = document.getElementById('magicianView');
+      const btnSpecBackMagic = document.getElementById('btnSpecBackMagic');
+      const specTitle = document.getElementById('specTitle');
       const mainClock = document.getElementById('iphoneFixedTime');
       const syncClocks = document.querySelectorAll('[data-sync-clock]');
       const formatter = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+      if (isQrSpectator) {
+        btnSpecBackMagic.classList.add('hidden');
+      }
 
       function syncTheme() {
         const isSpec = !spectatorView.classList.contains('hidden');
@@ -489,20 +494,29 @@
         const cls = interactive ? 'color-zone' : '';
 
         if (visualId === 'flower') {
-          // Fleur de l'image : 3 grands pétales arrondis + cœur + 1 tige blanche non coloriable + 1 feuille coloriable
           const p1 = state.zones.petal1 || '#ffffff';
           const p2 = state.zones.petal2 || '#ffffff';
           const p3 = state.zones.petal3 || '#ffffff';
-          const center = state.zones.center || '#ffffff';
-          const leaf = state.zones.leaf || '#e2e8f0';
+          const center = state.zones.center || '#fde047';
+          const leaf = state.zones.leaf || '#dcfce7';
           return `
-            <rect x="122" y="168" width="16" height="174" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="5" />
-            <path d="M138 258 C185 232 226 244 234 278 C196 304 162 296 138 272 Z" class="${cls}" data-zone="leaf" fill="${leaf}" stroke="#0f172a" stroke-width="5" stroke-linejoin="round" />
+            <defs>
+              <linearGradient id="stemGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#f8fafc" />
+                <stop offset="55%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#e2e8f0" />
+              </linearGradient>
+            </defs>
+            <path d="M130 164 C128 228 134 282 130 342" fill="none" stroke="#0f172a" stroke-width="22" stroke-linecap="round" />
+            <path d="M130 164 C128 228 134 282 130 342" fill="none" stroke="url(#stemGrad)" stroke-width="12" stroke-linecap="round" />
+            <path d="M136 258 C176 226 222 238 234 276 C198 308 162 300 136 270 Z" class="${cls}" data-zone="leaf" fill="${leaf}" stroke="#0f172a" stroke-width="5" stroke-linejoin="round" />
+            <path d="M144 268 Q182 262 214 274" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" opacity="0.45" />
             <path d="M130 14 C168 14 196 44 196 82 C196 108 181 128 164 139 A38 38 0 0 0 96 139 C79 128 64 108 64 82 C64 44 92 14 130 14 Z" class="${cls}" data-zone="petal1" fill="${p1}" stroke="#0f172a" stroke-width="6" />
             <path d="M16 196 C16 158 46 132 84 132 C108 132 126 146 134 164 A38 38 0 0 0 118 228 C98 238 72 242 48 232 C28 224 16 212 16 196 Z" class="${cls}" data-zone="petal2" fill="${p2}" stroke="#0f172a" stroke-width="6" />
             <path d="M244 196 C244 212 232 224 212 232 C188 242 162 238 142 228 A38 38 0 0 0 126 164 C134 146 152 132 176 132 C214 132 244 158 244 196 Z" class="${cls}" data-zone="petal3" fill="${p3}" stroke="#0f172a" stroke-width="6" />
             <circle cx="130" cy="176" r="38" fill="none" stroke="#0f172a" stroke-width="6" />
             <circle cx="130" cy="176" r="29" class="${cls}" data-zone="center" fill="${center}" stroke="#0f172a" stroke-width="5" />
+            <circle cx="121" cy="166" r="6" fill="#ffffff" opacity="0.55" pointer-events="none" />
           `;
         }
 
@@ -510,7 +524,6 @@
           return getDynamicShapesMarkup(state.colorCount, cls);
         }
 
-        // LEGO inchangé
         const z1 = state.zones.head || '#e2e8f0';
         const z2 = state.zones.torso || '#cbd5e1';
         const z3 = state.zones.legs || '#94a3b8';
@@ -680,11 +693,15 @@
         syncTheme();
       }
 
-      document.getElementById('btnOpenTest').addEventListener('click', () => setView('spectator'));
-      document.getElementById('btnSpecBackMagic').addEventListener('click', () => {
+      function returnToMagician() {
         state.vibEnabled = true;
         setView('magician');
-      });
+      }
+
+      document.getElementById('btnOpenTest').addEventListener('click', () => setView('spectator'));
+      btnSpecBackMagic.addEventListener('click', returnToMagician);
+      specTitle.addEventListener('dblclick', returnToMagician);
+
       document.getElementById('btnHandoverDraw').addEventListener('click', () => {
         state.vibEnabled = false;
         setView('spectator');
@@ -781,7 +798,7 @@
       document.getElementById('btnMagPreviewFullscreen').addEventListener('click', () => setView('spectator'));
       document.getElementById('magMiniPreviewBtn').addEventListener('click', () => setView('spectator'));
 
-      if (params.get('view') === 'spectator') {
+      if (isQrSpectator) {
         state.vibEnabled = false;
         setView('spectator');
       }
