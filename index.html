@@ -28,6 +28,7 @@
     }
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -54,7 +55,6 @@
       touch-action: manipulation;
     }
 
-    /* Barre d'heure iPhone fixe en haut */
     .iphone-status-bar {
       position: fixed;
       top: 0;
@@ -123,23 +123,13 @@
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(255, 255, 255, 0.09);
     }
-    .lego-zone {
+    .color-zone {
       cursor: pointer;
       transition: fill 0.22s ease, filter 0.18s ease;
     }
-    .lego-zone:hover { filter: brightness(1.06); }
-    .lego-zone:active { filter: brightness(0.92); }
+    .color-zone:hover { filter: brightness(1.06); }
+    .color-zone:active { filter: brightness(0.92); }
 
-    @keyframes haptic-shake {
-      0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-3px, 1px); }
-      40% { transform: translate(3px, -1px); }
-      60% { transform: translate(-2px, -1px); }
-      80% { transform: translate(2px, 1px); }
-    }
-    .vibrate-active {
-      animation: haptic-shake 0.35s ease;
-    }
     .lockscreen-locked {
       touch-action: none;
       overscroll-behavior: none;
@@ -149,7 +139,6 @@
 </head>
 <body class="magician-bg antialiased">
 
-  <!-- Barre d'heure iPhone fixe en haut -->
   <div id="iphoneStatusBar" class="iphone-status-bar" aria-hidden="true">
     <span id="iphoneFixedTime" class="iphone-time">21:42</span>
     <span class="iphone-island"></span>
@@ -161,9 +150,7 @@
     </div>
   </div>
 
-  <!-- ======================================================================
-       VUE 1 : SPECTATEUR ("Color day" - Plein écran, neutre)
-       ====================================================================== -->
+  <!-- VUE 1 : SPECTATEUR -->
   <div id="spectatorView" class="hidden w-full min-h-[calc(100dvh-var(--ios-status-h)-env(safe-area-inset-top))] flex flex-col justify-between px-4 py-3 safe-bottom">
     <header class="w-full max-w-md mx-auto flex items-center justify-between">
       <h1 id="specTitle" class="text-xl font-extrabold tracking-tight text-slate-900">Color day</h1>
@@ -179,7 +166,7 @@
 
     <main class="flex-1 w-full max-w-md mx-auto flex items-center justify-center my-2">
       <div class="w-full rounded-3xl bg-white p-4 shadow-xl shadow-slate-300/60 border border-slate-200 flex items-center justify-center">
-        <svg id="specLegoSvg" viewBox="0 0 260 360" class="w-full max-w-[260px] h-auto" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="specCanvasSvg" viewBox="0 0 260 360" class="w-full max-w-[260px] h-auto" xmlns="http://www.w3.org/2000/svg"></svg>
       </div>
     </main>
 
@@ -190,9 +177,7 @@
     </footer>
   </div>
 
-  <!-- ======================================================================
-       VUE 2 : MAGICIEN ("Color Match Studio")
-       ====================================================================== -->
+  <!-- VUE 2 : MAGICIEN -->
   <div id="magicianView" class="w-full max-w-lg mx-auto min-h-[calc(100dvh-var(--ios-status-h)-env(safe-area-inset-top))] flex flex-col px-3 sm:px-4 pb-3 safe-bottom">
     <header class="sticky top-[calc(var(--ios-status-h)+env(safe-area-inset-top))] z-40 flex items-center justify-between py-3 mb-2 bg-[#09090b]/95 backdrop-blur-md border-b border-white/10">
       <div class="flex items-center gap-2">
@@ -247,8 +232,9 @@
           <span>🎧</span> Annonce vocale
         </button>
       </div>
-      <div class="mt-3 flex justify-center">
-        <canvas id="qrCanvas" width="144" height="144" class="w-36 h-36 rounded-2xl bg-white p-2 shadow-md"></canvas>
+      <div class="mt-3 flex flex-col items-center gap-1.5">
+        <canvas id="qrCanvas" width="160" height="160" class="w-40 h-40 rounded-2xl bg-white p-2 shadow-md"></canvas>
+        <span id="qrStatus" class="text-[10px] text-zinc-400 font-mono">QR actif</span>
       </div>
     </section>
 
@@ -265,7 +251,7 @@
       </div>
       <div class="flex items-center gap-3 bg-black/40 border border-white/10 rounded-2xl p-3 mb-3">
         <button type="button" id="magMiniPreviewBtn" title="Cliquer pour agrandir" class="w-14 h-16 rounded-xl bg-white p-1 border border-white/20 flex items-center justify-center shrink-0 active:scale-95 transition">
-          <svg id="magLegoSvg" viewBox="0 0 260 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"></svg>
+          <svg id="magCanvasSvg" viewBox="0 0 260 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"></svg>
         </button>
         <div id="latestSwatch" class="w-11 h-11 rounded-xl bg-zinc-900 border border-white/15 flex items-center justify-center text-xs font-bold text-zinc-400 shrink-0">—</div>
         <div class="flex-1 min-w-0">
@@ -301,7 +287,7 @@
         </div>
 
         <div id="cfgTabVisual" class="pt-1">
-          <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-2">Visuel à colorier</label>
+          <label class="block text-[10px] uppercase tracking-wider text-zinc-400 mb-2">Visuel à colorier (prévisualisation)</label>
           <div id="visualSelector" class="grid grid-cols-3 gap-2"></div>
         </div>
 
@@ -349,9 +335,7 @@
     </div>
   </div>
 
-  <!-- ======================================================================
-       OVERLAY : CAMOUFLAGE ÉCRAN VERROUILLÉ
-       ====================================================================== -->
+  <!-- OVERLAY CAMOUFLAGE -->
   <div id="camouflageOverlay" class="hidden fixed inset-0 z-[9998] lockscreen-bg lockscreen-locked flex flex-col justify-between px-6 pt-[calc(var(--ios-status-h)+2.5rem)] safe-bottom text-white">
     <div class="text-center">
       <div class="text-xs uppercase tracking-widest text-zinc-400">Écran verrouillé</div>
@@ -365,9 +349,7 @@
     </div>
   </div>
 
-  <!-- ======================================================================
-       OVERLAY : TUTORIEL DÉFILANT
-       ====================================================================== -->
+  <!-- OVERLAY TUTORIEL -->
   <div id="tutorialOverlay" class="hidden fixed inset-0 w-screen h-[100dvh] z-[9997] bg-black/85 backdrop-blur-xl flex flex-col justify-between p-5 pt-[calc(var(--ios-status-h)+1.25rem)] safe-bottom">
     <div class="w-full max-w-md mx-auto flex items-center justify-between pt-1">
       <span class="text-xs font-semibold uppercase tracking-wider text-blue-400">Guide Magicien</span>
@@ -430,11 +412,12 @@
         { name: 'Rose', hex: '#ec4899' }
       ];
       const VISUALS = [
-        { id: 'lego', label: 'LEGO', icon: '🧱' },
-        { id: 'flower', label: 'Fleur', icon: '🌷' },
-        { id: 'stars', label: 'Formes', icon: '⭐' }
+        { id: 'lego', label: 'LEGO' },
+        { id: 'flower', label: 'Fleur' },
+        { id: 'stars', label: 'Formes' }
       ];
 
+      const params = new URLSearchParams(location.search);
       const state = {
         visual: 'lego',
         colorCount: 6,
@@ -443,11 +426,15 @@
         history: [],
         voiceEnabled: false,
         vibEnabled: true,
-        room: localStorage.getItem('colorday_room') || Math.random().toString(36).slice(2, 6).toUpperCase(),
+        vibShort: 120,
+        vibLong: 320,
+        room: params.get('room') || localStorage.getItem('colorday_room') || Math.random().toString(36).slice(2, 6).toUpperCase(),
         deviceId: localStorage.getItem('colorday_dev') || Math.random().toString(36).slice(2, 6).toUpperCase()
       };
       localStorage.setItem('colorday_room', state.room);
       localStorage.setItem('colorday_dev', state.deviceId);
+
+      const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(`colorday_${state.room}`) : null;
 
       const statusBar = document.getElementById('iphoneStatusBar');
       const spectatorView = document.getElementById('spectatorView');
@@ -473,27 +460,58 @@
       setInterval(tickClock, 1000);
       new MutationObserver(syncTheme).observe(spectatorView, { attributes: true, attributeFilter: ['class'] });
 
-      function renderSvg(svgEl) {
-        const z1 = state.zones.head || '#e2e8f0';
-        const z2 = state.zones.torso || '#cbd5e1';
-        const z3 = state.zones.legs || '#94a3b8';
-        svgEl.innerHTML = `
+      function getVisualSvgMarkup(visualId, interactive) {
+        const cls = interactive ? 'color-zone' : '';
+        const z1 = state.zones.zone1 || '#e2e8f0';
+        const z2 = state.zones.zone2 || '#cbd5e1';
+        const z3 = state.zones.zone3 || '#94a3b8';
+        const z4 = state.zones.zone4 || '#86efac';
+
+        if (visualId === 'flower') {
+          // 1 tige non coloriable + 3 pétales colorables + 1 feuille colorable (sans pot)
+          return `
+            <path d="M130 165 L130 338" fill="none" stroke="#15803d" stroke-width="12" stroke-linecap="round" />
+            <path d="M130 258 C168 238 205 245 212 276 C182 296 150 290 130 268 Z" class="${cls}" data-zone="zone4" fill="${z4}" stroke="#0f172a" stroke-width="5" stroke-linejoin="round" />
+            <ellipse cx="78" cy="118" rx="34" ry="52" transform="rotate(-35 78 118)" class="${cls}" data-zone="zone1" fill="${z1}" stroke="#0f172a" stroke-width="5" />
+            <ellipse cx="182" cy="118" rx="34" ry="52" transform="rotate(35 182 118)" class="${cls}" data-zone="zone2" fill="${z2}" stroke="#0f172a" stroke-width="5" />
+            <ellipse cx="130" cy="176" rx="36" ry="52" class="${cls}" data-zone="zone3" fill="${z3}" stroke="#0f172a" stroke-width="5" />
+            <circle cx="130" cy="126" r="24" fill="#fef08a" stroke="#0f172a" stroke-width="4" />
+          `;
+        }
+
+        if (visualId === 'stars') {
+          return `
+            <polygon points="130,28 154,76 206,84 168,120 177,172 130,147 83,172 92,120 54,84 106,76" class="${cls}" data-zone="zone1" fill="${z1}" stroke="#0f172a" stroke-width="5" stroke-linejoin="round" />
+            <circle cx="88" cy="255" r="44" class="${cls}" data-zone="zone2" fill="${z2}" stroke="#0f172a" stroke-width="5" />
+            <rect x="144" y="212" width="84" height="84" rx="16" class="${cls}" data-zone="zone3" fill="${z3}" stroke="#0f172a" stroke-width="5" />
+          `;
+        }
+
+        // LEGO par défaut
+        return `
           <rect x="95" y="20" width="70" height="24" rx="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="4" />
-          <rect x="75" y="44" width="110" height="72" rx="22" class="lego-zone" data-zone="head" fill="${z1}" stroke="#0f172a" stroke-width="5" />
+          <rect x="75" y="44" width="110" height="72" rx="22" class="${cls}" data-zone="zone1" fill="${z1}" stroke="#0f172a" stroke-width="5" />
           <circle cx="110" cy="78" r="7" fill="#0f172a" />
           <circle cx="150" cy="78" r="7" fill="#0f172a" />
           <path d="M112 96 Q130 108 148 96" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round" />
-          <rect x="60" y="128" width="140" height="118" rx="18" class="lego-zone" data-zone="torso" fill="${z2}" stroke="#0f172a" stroke-width="5" />
-          <rect x="68" y="256" width="56" height="82" rx="14" class="lego-zone" data-zone="legs" fill="${z3}" stroke="#0f172a" stroke-width="5" />
-          <rect x="136" y="256" width="56" height="82" rx="14" class="lego-zone" data-zone="legs" fill="${z3}" stroke="#0f172a" stroke-width="5" />
+          <rect x="60" y="128" width="140" height="118" rx="18" class="${cls}" data-zone="zone2" fill="${z2}" stroke="#0f172a" stroke-width="5" />
+          <rect x="68" y="256" width="56" height="82" rx="14" class="${cls}" data-zone="zone3" fill="${z3}" stroke="#0f172a" stroke-width="5" />
+          <rect x="136" y="256" width="56" height="82" rx="14" class="${cls}" data-zone="zone3" fill="${z3}" stroke="#0f172a" stroke-width="5" />
         `;
-        svgEl.querySelectorAll('.lego-zone').forEach((el) => {
+      }
+
+      function renderSvg(svgEl, interactive = true) {
+        svgEl.innerHTML = getVisualSvgMarkup(state.visual, interactive);
+        if (!interactive) return;
+        svgEl.querySelectorAll('.color-zone').forEach((el) => {
           el.addEventListener('click', () => {
             const zone = el.getAttribute('data-zone');
+            const entry = { zone, color: state.selectedColor, time: formatter.format(new Date()) };
             state.zones[zone] = state.selectedColor.hex;
-            state.history.unshift({ zone, color: state.selectedColor, time: formatter.format(new Date()) });
+            state.history.unshift(entry);
+            if (channel) channel.postMessage({ type: 'paint', zones: state.zones, visual: state.visual, entry });
             renderAll();
-            if (state.vibEnabled && navigator.vibrate) navigator.vibrate(120);
+            if (state.vibEnabled && navigator.vibrate) navigator.vibrate(state.vibShort);
             if (state.voiceEnabled && 'speechSynthesis' in window) {
               const u = new SpeechSynthesisUtterance(`${zone} ${state.selectedColor.name}`);
               u.lang = 'fr-FR';
@@ -501,6 +519,21 @@
             }
           });
         });
+      }
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev.data?.type === 'paint') {
+            state.zones = ev.data.zones || state.zones;
+            if (ev.data.visual) state.visual = ev.data.visual;
+            if (ev.data.entry) state.history.unshift(ev.data.entry);
+            renderAll();
+          } else if (ev.data?.type === 'reset') {
+            state.zones = {};
+            state.history = [];
+            renderAll();
+          }
+        };
       }
 
       function renderPalette() {
@@ -541,14 +574,17 @@
       function renderVisualSelector() {
         const wrap = document.getElementById('visualSelector');
         wrap.innerHTML = VISUALS.map((v) => `
-          <button type="button" data-vis="${v.id}" class="p-2.5 rounded-xl border text-center transition ${state.visual === v.id ? 'bg-blue-600/25 border-blue-400 text-white' : 'bg-white/5 border-white/10 text-zinc-300'}">
-            <div class="text-lg">${v.icon}</div>
-            <div class="text-[11px] font-semibold mt-0.5">${v.label}</div>
+          <button type="button" data-vis="${v.id}" class="p-2 rounded-xl border text-center transition ${state.visual === v.id ? 'bg-blue-600/25 border-blue-400 text-white' : 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10'}">
+            <div class="w-full h-16 rounded-lg bg-white p-1 flex items-center justify-center overflow-hidden">
+              <svg viewBox="0 0 260 360" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">${getVisualSvgMarkup(v.id, false)}</svg>
+            </div>
+            <div class="text-[11px] font-semibold mt-1.5">${v.label}</div>
           </button>
         `).join('');
         wrap.querySelectorAll('[data-vis]').forEach((b) => b.addEventListener('click', () => {
           state.visual = b.getAttribute('data-vis');
-          renderVisualSelector();
+          if (channel) channel.postMessage({ type: 'paint', zones: state.zones, visual: state.visual });
+          renderAll();
         }));
       }
 
@@ -562,27 +598,47 @@
         }).join('');
       }
 
+      async function renderQrCode(url) {
+        const canvas = document.getElementById('qrCanvas');
+        const statusEl = document.getElementById('qrStatus');
+        if (window.QRCode && typeof window.QRCode.toCanvas === 'function') {
+          try {
+            await window.QRCode.toCanvas(canvas, url, {
+              width: 144,
+              margin: 1,
+              color: { dark: '#09090b', light: '#ffffff' }
+            });
+            statusEl.textContent = 'QR actif (scannable)';
+            return;
+          } catch (_) { /* fallback */ }
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 8, 8, canvas.width - 16, canvas.height - 16);
+          statusEl.textContent = 'QR actif (fallback)';
+        };
+        img.onerror = () => {
+          statusEl.textContent = 'QR indisponible hors ligne';
+        };
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}`;
+      }
+
       function updateRoomUrl() {
-        const url = `${location.origin}${location.pathname}?room=${state.room}&view=spectator`;
+        const base = location.protocol === 'file:' ? 'https://colorday.app/' : `${location.origin}${location.pathname}`;
+        const url = `${base}?room=${encodeURIComponent(state.room)}&view=spectator`;
         document.getElementById('roomCodeDisplay').textContent = state.room;
         document.getElementById('deviceIdDisplay').textContent = state.deviceId;
         document.getElementById('spectatorUrlInput').value = url;
-        const canvas = document.getElementById('qrCanvas');
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#09090b';
-        for (let y = 0; y < 12; y++) {
-          for (let x = 0; x < 12; x++) {
-            const code = state.room.charCodeAt((x + y) % state.room.length);
-            if ((code + x * 3 + y * 5) % 2 === 0) ctx.fillRect(14 + x * 10, 14 + y * 10, 8, 8);
-          }
-        }
+        renderQrCode(url);
       }
 
       function renderAll() {
-        renderSvg(document.getElementById('specLegoSvg'));
-        renderSvg(document.getElementById('magLegoSvg'));
+        renderSvg(document.getElementById('specCanvasSvg'), true);
+        renderSvg(document.getElementById('magCanvasSvg'), false);
         renderPalette();
         renderHistory();
         renderVisualSelector();
@@ -590,48 +646,80 @@
         updateRoomUrl();
       }
 
-      // Navigation vues
       function setView(mode) {
         const isSpec = mode === 'spectator';
         spectatorView.classList.toggle('hidden', !isSpec);
         magicianView.classList.toggle('hidden', isSpec);
         syncTheme();
       }
-      document.getElementById('btnOpenTest').addEventListener('click', () => setView('spectator'));
-      document.getElementById('btnHandoverDraw').addEventListener('click', () => { state.vibEnabled = false; setView('spectator'); });
-      document.getElementById('btnSpecBackMagic').addEventListener('click', () => setView('magician'));
-      document.getElementById('specTitle').addEventListener('dblclick', () => setView('magician'));
 
-      // Actions
-      document.getElementById('btnCopyLink').addEventListener('click', () => {
-        navigator.clipboard?.writeText(document.getElementById('spectatorUrlInput').value);
+      document.getElementById('btnOpenTest').addEventListener('click', () => setView('spectator'));
+      document.getElementById('btnSpecBackMagic').addEventListener('click', () => {
+        state.vibEnabled = true;
+        setView('magician');
+      });
+      document.getElementById('btnHandoverDraw').addEventListener('click', () => {
+        state.vibEnabled = false;
+        setView('spectator');
+      });
+
+      function resetAll() {
+        state.zones = {};
+        state.history = [];
+        if (channel) channel.postMessage({ type: 'reset' });
+        renderAll();
+      }
+      document.getElementById('btnSpecReset').addEventListener('click', resetAll);
+      document.getElementById('btnMagReset').addEventListener('click', resetAll);
+
+      document.getElementById('btnCopyLink').addEventListener('click', async () => {
+        const val = document.getElementById('spectatorUrlInput').value;
+        try { await navigator.clipboard.writeText(val); } catch (_) {}
         const fb = document.getElementById('copyFeedback');
         fb.classList.remove('hidden');
-        setTimeout(() => fb.classList.add('hidden'), 1500);
+        setTimeout(() => fb.classList.add('hidden'), 1800);
       });
+
       document.getElementById('btnNewRoom').addEventListener('click', () => {
         state.room = Math.random().toString(36).slice(2, 6).toUpperCase();
         localStorage.setItem('colorday_room', state.room);
         updateRoomUrl();
       });
-      document.getElementById('btnSpecReset').addEventListener('click', () => { state.zones = {}; renderAll(); });
-      document.getElementById('btnMagReset').addEventListener('click', () => { state.zones = {}; state.history = []; renderAll(); });
-      document.getElementById('btnVoiceOff').addEventListener('click', () => { state.voiceEnabled = false; });
-      document.getElementById('btnVoiceOn').addEventListener('click', () => { state.voiceEnabled = true; });
-      document.getElementById('btnToggleConfig').addEventListener('click', () => document.getElementById('configPanel').classList.toggle('hidden'));
-      document.getElementById('colorCountSelect').addEventListener('change', (e) => { state.colorCount = Number(e.target.value); renderAll(); });
-      document.getElementById('btnTestVibrate').addEventListener('click', () => {
-        document.getElementById('livePanel').classList.add('vibrate-active');
-        setTimeout(() => document.getElementById('livePanel').classList.remove('vibrate-active'), 360);
-        if (navigator.vibrate) navigator.vibrate([120, 90, 220]);
+
+      const btnVoiceOff = document.getElementById('btnVoiceOff');
+      const btnVoiceOn = document.getElementById('btnVoiceOn');
+      function syncVoiceUi() {
+        btnVoiceOff.className = `py-2 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 ${!state.voiceEnabled ? 'bg-blue-600 border-blue-400 text-white' : 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10'}`;
+        btnVoiceOn.className = `py-2 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 ${state.voiceEnabled ? 'bg-blue-600 border-blue-400 text-white' : 'bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10'}`;
+      }
+      btnVoiceOff.addEventListener('click', () => { state.voiceEnabled = false; syncVoiceUi(); });
+      btnVoiceOn.addEventListener('click', () => { state.voiceEnabled = true; syncVoiceUi(); });
+
+      document.getElementById('btnCamouflage').addEventListener('click', () => {
+        renderCamBars();
+        document.getElementById('camouflageOverlay').classList.remove('hidden');
+      });
+      document.getElementById('btnExitCamouflage').addEventListener('click', () => {
+        document.getElementById('camouflageOverlay').classList.add('hidden');
       });
 
-      // Onglets config
+      document.getElementById('btnTutorial').addEventListener('click', () => {
+        document.getElementById('tutorialOverlay').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseTutorial').addEventListener('click', () => {
+        document.getElementById('tutorialOverlay').classList.add('hidden');
+      });
+
+      document.getElementById('btnToggleConfig').addEventListener('click', () => {
+        document.getElementById('configPanel').classList.toggle('hidden');
+      });
+
       document.querySelectorAll('.cfg-tab').forEach((tab) => {
         tab.addEventListener('click', () => {
           const target = tab.getAttribute('data-cfg-tab');
           document.querySelectorAll('.cfg-tab').forEach((t) => {
-            t.className = 'cfg-tab py-1.5 px-2 rounded-xl text-[11px] font-semibold transition ' + (t === tab ? 'bg-blue-600 text-white shadow-sm' : 'text-zinc-400 hover:text-white');
+            const active = t === tab;
+            t.className = `cfg-tab py-1.5 px-2 rounded-xl text-[11px] font-semibold transition ${active ? 'bg-blue-600 text-white shadow-sm' : 'text-zinc-400 hover:text-white'}`;
           });
           document.getElementById('cfgTabVisual').classList.toggle('hidden', target !== 'visual');
           document.getElementById('cfgTabColors').classList.toggle('hidden', target !== 'colors');
@@ -639,13 +727,38 @@
         });
       });
 
-      // Camouflage & Tutoriel
-      document.getElementById('btnCamouflage').addEventListener('click', () => document.getElementById('camouflageOverlay').classList.remove('hidden'));
-      document.getElementById('btnExitCamouflage').addEventListener('click', () => document.getElementById('camouflageOverlay').classList.add('hidden'));
-      document.getElementById('btnTutorial').addEventListener('click', () => document.getElementById('tutorialOverlay').classList.remove('hidden'));
-      document.getElementById('btnCloseTutorial').addEventListener('click', () => document.getElementById('tutorialOverlay').classList.add('hidden'));
+      document.getElementById('colorCountSelect').addEventListener('change', (e) => {
+        state.colorCount = Number(e.target.value) || 6;
+        renderPalette();
+        renderCamBars();
+      });
 
-      if (new URLSearchParams(location.search).get('view') === 'spectator') setView('spectator');
+      const btnVib = document.getElementById('btnToggleVibMaster');
+      btnVib.addEventListener('click', () => {
+        state.vibEnabled = !state.vibEnabled;
+        btnVib.textContent = state.vibEnabled ? 'ON' : 'OFF';
+        btnVib.className = `px-3 py-1 rounded-lg text-xs font-bold transition ${state.vibEnabled ? 'bg-emerald-600 text-white' : 'bg-zinc-700 text-zinc-300'}`;
+      });
+      document.getElementById('vibShortRange').addEventListener('input', (e) => {
+        state.vibShort = Number(e.target.value);
+        document.getElementById('vibShortVal').textContent = `${state.vibShort}ms`;
+      });
+      document.getElementById('vibLongRange').addEventListener('input', (e) => {
+        state.vibLong = Number(e.target.value);
+        document.getElementById('vibLongVal').textContent = `${state.vibLong}ms`;
+      });
+      document.getElementById('btnTestVibrate').addEventListener('click', () => {
+        if (navigator.vibrate) navigator.vibrate([state.vibShort, 80, state.vibLong]);
+      });
+
+      document.getElementById('btnMagPreviewFullscreen').addEventListener('click', () => setView('spectator'));
+      document.getElementById('magMiniPreviewBtn').addEventListener('click', () => setView('spectator'));
+
+      if (params.get('view') === 'spectator') {
+        state.vibEnabled = false;
+        setView('spectator');
+      }
+
       renderAll();
     })();
   </script>
