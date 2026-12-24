@@ -1,0 +1,26 @@
+<svg viewBox="0 0 260 360" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#0f172a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Casquette -->
+    <path class="lego-zone" data-zone="Casquette" d="M84 52 C84 24 176 24 176 52 Z" fill="#e4e4e7"/>
+    <rect class="lego-zone" data-zone="Casquette" x="78" y="48" width="120" height="14" rx="6" fill="#e4e4e7"/>
+    <!-- Tête -->
+    <rect class="lego-zone" data-zone="Tête" x="90" y="62" width="80" height="58" rx="16" fill="#e4e4e7"/>
+    <circle cx="114" cy="86" r="5" fill="#0f172a" stroke="none"/>
+    <circle cx="146" cy="86" r="5" fill="#0f172a" stroke="none"/>
+    <path d="M114 102 Q130 113 146 102" fill="none" stroke="#0f172a" stroke-width="4"/>
+    <!-- Bras -->
+    <path class="lego-zone" data-zone="Manches" d="M72 132 L40 156 L36 220 L66 220 L74 166 Z" fill="#e4e4e7"/>
+    <path class="lego-zone" data-zone="Manches" d="M188 132 L220 156 L224 220 L194 220 L186 166 Z" fill="#e4e4e7"/>
+    <!-- Torse -->
+    <polygon class="lego-zone" data-zone="Veste" points="72,126 188,126 196,226 64,226" fill="#e4e4e7"/>
+    <!-- Écharpe / col -->
+    <path class="lego-zone" data-zone="Col" d="M98 126 Q130 152 162 126 Z" fill="#e4e4e7"/>
+    <!-- Pantalon -->
+    <rect class="lego-zone" data-zone="Pantalon" x="64" y="226" width="132" height="24" rx="4" fill="#e4e4e7"/>
+    <rect class="lego-zone" data-zone="Jambes" x="64" y="250" width="60" height="72" rx="4" fill="#e4e4e7"/>
+    <rect class="lego-zone" data-zone="Jambes" x="136" y="250" width="60" height="72" rx="4" fill="#e4e4e7"/>
+    <!-- Chaussures -->
+    <rect class="lego-zone" data-zone="Chaussures" x="60" y="322" width="68" height="22" rx="6" fill="#e4e4e7"/>
+    <rect class="lego-zone" data-zone="Chaussures" x="132" y="322" width="68" height="22" rx="6" fill="#e4e4e7"/>
+  </g>
+</svg>
