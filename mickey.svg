@@ -1,0 +1,31 @@
+<svg viewBox="0 0 260 360" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#0f172a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Oreilles -->
+    <circle class="lego-zone" data-zone="Oreilles" cx="72" cy="56" r="36" fill="#e4e4e7"/>
+    <circle class="lego-zone" data-zone="Oreilles" cx="188" cy="56" r="36" fill="#e4e4e7"/>
+    <!-- Tête -->
+    <circle class="lego-zone" data-zone="Tête" cx="130" cy="112" r="56" fill="#e4e4e7"/>
+    <!-- Visage (masque clair) -->
+    <ellipse cx="130" cy="124" rx="34" ry="26" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/>
+    <circle cx="118" cy="112" r="5" fill="#0f172a" stroke="none"/>
+    <circle cx="142" cy="112" r="5" fill="#0f172a" stroke="none"/>
+    <ellipse cx="130" cy="126" rx="8" ry="5.5" fill="#0f172a" stroke="none"/>
+    <path d="M114 136 Q130 146 146 136" fill="none" stroke="#0f172a" stroke-width="3.5"/>
+    <!-- Bras & gants -->
+    <path class="lego-zone" data-zone="T-shirt" d="M84 176 L40 218 L58 236 L94 200 Z" fill="#e4e4e7"/>
+    <path class="lego-zone" data-zone="T-shirt" d="M176 176 L220 218 L202 236 L166 200 Z" fill="#e4e4e7"/>
+    <circle class="lego-zone" data-zone="Gants" cx="44" cy="232" r="18" fill="#e4e4e7"/>
+    <circle class="lego-zone" data-zone="Gants" cx="216" cy="232" r="18" fill="#e4e4e7"/>
+    <!-- Corps / Short -->
+    <rect class="lego-zone" data-zone="T-shirt" x="86" y="164" width="88" height="48" rx="18" fill="#e4e4e7"/>
+    <path class="lego-zone" data-zone="Short" d="M82 208 L178 208 L184 266 L138 266 L130 244 L122 266 L76 266 Z" fill="#e4e4e7"/>
+    <ellipse cx="112" cy="230" rx="8" ry="12" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+    <ellipse cx="148" cy="230" rx="8" ry="12" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+    <!-- Jambes -->
+    <rect x="98" y="266" width="16" height="42" rx="6" fill="#0f172a" stroke="none"/>
+    <rect x="146" y="266" width="16" height="42" rx="6" fill="#0f172a" stroke="none"/>
+    <!-- Chaussures -->
+    <ellipse class="lego-zone" data-zone="Chaussures" cx="94" cy="316" rx="34" ry="20" fill="#e4e4e7"/>
+    <ellipse class="lego-zone" data-zone="Chaussures" cx="166" cy="316" rx="34" ry="20" fill="#e4e4e7"/>
+  </g>
+</svg>

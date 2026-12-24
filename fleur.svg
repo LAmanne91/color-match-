@@ -1,0 +1,19 @@
+<svg viewBox="0 0 260 360" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#0f172a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Tige -->
+    <rect class="lego-zone" data-zone="Tige" x="120" y="160" width="20" height="120" rx="8" fill="#e4e4e7"/>
+    <!-- Feuilles -->
+    <path class="lego-zone" data-zone="Feuille gauche" d="M120 226 C70 218 52 186 48 182 C76 176 108 190 120 214 Z" fill="#e4e4e7"/>
+    <path class="lego-zone" data-zone="Feuille droite" d="M140 214 C152 190 184 176 212 182 C208 186 190 218 140 226 Z" fill="#e4e4e7"/>
+    <!-- Pétales -->
+    <ellipse class="lego-zone" data-zone="Pétale haut" cx="130" cy="66" rx="28" ry="42" fill="#e4e4e7"/>
+    <ellipse class="lego-zone" data-zone="Pétale bas" cx="130" cy="176" rx="28" ry="42" fill="#e4e4e7"/>
+    <ellipse class="lego-zone" data-zone="Pétale gauche" cx="72" cy="121" rx="42" ry="28" fill="#e4e4e7"/>
+    <ellipse class="lego-zone" data-zone="Pétale droit" cx="188" cy="121" rx="42" ry="28" fill="#e4e4e7"/>
+    <!-- Cœur -->
+    <circle class="lego-zone" data-zone="Cœur" cx="130" cy="121" r="32" fill="#e4e4e7"/>
+    <!-- Pot -->
+    <polygon class="lego-zone" data-zone="Pot" points="82,276 178,276 164,340 96,340" fill="#e4e4e7"/>
+    <rect class="lego-zone" data-zone="Bord du pot" x="72" y="260" width="116" height="20" rx="6" fill="#e4e4e7"/>
+  </g>
+</svg>
